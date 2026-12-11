@@ -81,6 +81,12 @@ enum EventCardRarity {
   EVENTCARDRARITY_LEGENDARYSEASONAL = 9;
 }
 
+enum PlayerEventDefinitionType {
+  PLAYEREVENTDEFINITIONTYPE_UNSPECIFIED = 0;
+  PLAYEREVENTDEFINITIONTYPE_EVENT = 1;
+  PLAYEREVENTDEFINITIONTYPE_REWARDBUNDLE = 2;
+}
+
 enum PlayerlifecycleContentType {
   PLAYERLIFECYCLECONTENTTYPE_NEWS = 0;
   PLAYERLIFECYCLECONTENTTYPE_BUNDLES = 1;
@@ -106,6 +112,7 @@ message EventHighlights {
   repeated int64 specialIds = 3;
   string calloutAssetId = 4;
   repeated int64 elementIds = 5;
+  int32 rarity = 6;
 }
 
 message EventMetadata {
@@ -156,6 +163,9 @@ message EventMetadata {
   int64 ctaDeeplinkRangesFallbackCta = 45;
   EventCardStyle cardStyle = 46;
   string autojoinFactionEvent = 47;
+  int64 ctaTargetSystem = 48;
+  int64 tempAsaUnlockId = 49;
+  BundleComparisonAsset defaultBundleComparisonAsset = 50;
 }
 
 message EventModel {
@@ -304,6 +314,7 @@ message EventSegment {
   repeated int64 values = 2;
   repeated EventReward rewards = 3;
   EventReward uniqueWinner = 4;
+  BundleComparisonAsset segmentBundleComparisonAsset = 5;
 }
 
 message NumberOfSlotsPerCategory {
@@ -361,6 +372,92 @@ message AllianceGameStateResponse {
   AllianceGameOutcome outcome = 3;
   AllianceGameFlags flags = 4;
   LeaderboardInfo leaderboardInfo = 5;
+}
+
+message BundleComparisonAsset {
+  string category = 1;
+  string id = 2;
+}
+
+message DefinitionReference {
+  uint32 schemaVersion = 1;
+  PlayerEventDefinitionType type = 2;
+  string logicalId = 3;
+  bytes revision = 4;
+}
+
+message PlayerRewardOverlay {
+  DefinitionReference rewardDefinition = 1;
+  Digit.PrimePlatform.Content.ContentItemList multiplied = 2;
+}
+
+message PlayerEventState {
+  DefinitionReference eventDefinition = 1;
+  EventSchedule schedule = 2;
+  EventRank ranking = 3;
+  EventEntryData entryData = 4;
+  repeated EventRank ranks = 5;
+  int32 sortOrder = 6;
+  repeated DefinitionReference rewardDefinitions = 7;
+  repeated PlayerRewardOverlay rewardOverlays = 8;
+  repeated EventSegment selectedSegments = 9;
+}
+
+message PlayerEventsStateResponse {
+  uint32 schemaVersion = 1;
+  uint64 stateRevision = 2;
+  repeated int32 categories = 3;
+  repeated PlayerEventState events = 4;
+  repeated DefinitionReference requiredDefinitions = 5;
+}
+
+message BatchDefinitionsRequest {
+  uint32 schemaVersion = 1;
+  repeated DefinitionReference references = 2;
+}
+
+message EventDefinition {
+  string configId = 1;
+  string source = 2;
+  string eventType = 3;
+  EventCategories category = 4;
+  PlacementType placementType = 5;
+  EventMetadata metaData = 6;
+  string groupName = 7;
+  repeated EventSegment segments = 8;
+  repeated Digit.PrimePlatform.Content.Resource joinCost = 9;
+  string categoryGroupId = 10;
+}
+
+message RewardBundleDefinition {
+  int64 bundleId = 1;
+  string bundleTypeString = 2;
+  uint32 priority = 3;
+  uint32 sortOrder = 4;
+  bool isSpecial = 5;
+  repeated Digit.PrimePlatform.Content.Cost cost = 6;
+  repeated Digit.PrimePlatform.Content.Resource requirements = 7;
+  Digit.PrimePlatform.Content.Metadata metadata = 8;
+  Digit.PrimePlatform.Content.BundleContent content = 9;
+  Digit.PrimePlatform.Content.Hinting hinting = 10;
+  Digit.PrimePlatform.Content.BundleStyle bundleStyle = 11;
+  int32 pityCap = 12;
+  string popupAssetFilename = 13;
+}
+
+message DefinitionEnvelope {
+oneof Payload {
+  EventDefinition eventDefinition = 2;
+  RewardBundleDefinition rewardDefinition = 3;
+}
+
+  DefinitionReference reference = 1;
+}
+
+message BatchDefinitionsResponse {
+  uint32 schemaVersion = 1;
+  repeated DefinitionEnvelope definitions = 2;
+  repeated DefinitionReference unresolved = 3;
 }
 
 message GameNewsHolder {

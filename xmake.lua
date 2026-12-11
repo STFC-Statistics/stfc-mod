@@ -60,6 +60,19 @@ target("il2cpp-class-lookup-tests")
         add_linkdirs("mods/src/il2cpp")
     end
 
+target("journal-decoder-tests")
+    set_kind("binary")
+    set_default(false)
+    add_files("tests/journal_decoder.cc", "mods/src/patches/parts/journal_decoder.cc")
+    add_files("mods/src/prime/proto/stfc.proto", "mods/src/prime/proto/Digit.PrimeServer.Models.proto")
+    add_includedirs("mods/src")
+    add_packages("protobuf", "nlohmann_json")
+    add_rules("protobuf.cpp")
+    set_exceptions("cxx")
+    if is_plat("windows") then
+        add_cxflags("/bigobj")
+    end
+
 -- Native regression fixture for the x64 trampoline used by the object tracker.
 if is_arch("x64", "x86_64") then
     target("spud-relocation-tests")

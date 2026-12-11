@@ -156,58 +156,6 @@ enum StatusCounterType {
   STATUSCOUNTERTYPE_ASSIMILATIONPOINTS = 1;
 }
 
-enum EntityType {
-  ENTITYTYPE_INVALID = 0;
-  ENTITYTYPE_PLAYER = 859804212;
-  ENTITYTYPE_ALLIANCE = 1794481137;
-  ENTITYTYPE_DEPLOYEDFLEET = 2129559302;
-  ENTITYTYPE_NPC = 2100681965;
-  ENTITYTYPE_OFFICERS = 1211023646;
-  ENTITYTYPE_SHIP = 73015892;
-  ENTITYTYPE_SYSTEM = 232004982;
-  ENTITYTYPE_PARTY = 2028949976;
-  ENTITYTYPE_GAMEWORLD = 1025095082;
-  ENTITYTYPE_OUTPOST = 853180751;
-}
-
-enum ActivatedAbilityType {
-  ACTIVATEDABILITYTYPE_INVALID = 0;
-  ACTIVATEDABILITYTYPE_INSTANTWARP = 1;
-  ACTIVATEDABILITYTYPE_TOWING = 2;
-  ACTIVATEDABILITYTYPE_CLOAKING = 3;
-  ACTIVATEDABILITYTYPE_SUPPORTSHIP = 4;
-  ACTIVATEDABILITYTYPE_DEBUFFSHIP = 5;
-  ACTIVATEDABILITYTYPE_WARSHIELD = 6;
-  ACTIVATEDABILITYTYPE_ARMADASUPPORT = 7;
-  ACTIVATEDABILITYTYPE_WEAPONDAMAGE = 8;
-  ACTIVATEDABILITYTYPE_WEAPONPENETRATION = 9;
-  ACTIVATEDABILITYTYPE_WEAPONSHOTS = 10;
-  ACTIVATEDABILITYTYPE_CRITICALDAMAGE = 11;
-  ACTIVATEDABILITYTYPE_SYSTEMWIDEBUFF = 12;
-  ACTIVATEDABILITYTYPE_SYSTEMWIDESUPREMEBUFF = 13;
-  ACTIVATEDABILITYTYPE_REVEAL = 14;
-  ACTIVATEDABILITYTYPE_DEEPSCAN = 15;
-  ACTIVATEDABILITYTYPE_ISOLYTICDAMAGE = 16;
-  ACTIVATEDABILITYTYPE_ISOLYTICMITIGATION = 17;
-  ACTIVATEDABILITYTYPE_CUTTINGBEAM = 18;
-  ACTIVATEDABILITYTYPE_ASSIMILATION = 19;
-  ACTIVATEDABILITYTYPE_SYSTEMREVEAL = 20;
-  ACTIVATEDABILITYTYPE_WORMHOLE = 21;
-  ACTIVATEDABILITYTYPE_CUTTINGBEAMIMMUNITY = 22;
-  ACTIVATEDABILITYTYPE_SELFHEALING = 24;
-  ACTIVATEDABILITYTYPE_INDESTRUCTIBILITY = 25;
-  ACTIVATEDABILITYTYPE_TAUNT = 71001;
-  ACTIVATEDABILITYTYPE_STATICABILITY = 75001;
-  ACTIVATEDABILITYTYPE_CHARGEDABILITY = 75002;
-  ACTIVATEDABILITYTYPE_CHAINSHOT = 77001;
-  ACTIVATEDABILITYTYPE_CHAINSHOTIMMUNITY = 78001;
-  ACTIVATEDABILITYTYPE_AUTOHUNTING = 83001;
-  ACTIVATEDABILITYTYPE_ENHANCEABILITY = 86001;
-  ACTIVATEDABILITYTYPE_REVEALHOSTILEVGER = 86002;
-  ACTIVATEDABILITYTYPE_BORGSPHEREPROTOCOL = 89001;
-  ACTIVATEDABILITYTYPE_AMPLIFYABILITY = 91001;
-}
-
 enum ArmadaAttackState {
   ARMADAATTACKSTATE_IDLE = 0;
   ARMADAATTACKSTATE_PREBATTLE = 1;
@@ -262,6 +210,18 @@ enum GraphNodeConnectionRequirementType {
   GRAPHNODECONNECTIONREQUIREMENTTYPE_NONE = 1;
   GRAPHNODECONNECTIONREQUIREMENTTYPE_MISSION = 2;
   GRAPHNODECONNECTIONREQUIREMENTTYPE_RESOURCE = 3;
+}
+
+enum CourseAction {
+  COURSEACTION_NONE = 0;
+  COURSEACTION_ENTERWARP = 2;
+  COURSEACTION_EXITWARP = 3;
+  COURSEACTION_DESPAWNPVE = 4;
+  COURSEACTION_PVEREDIRECT = 5;
+  COURSEACTION_STOPWARP = 6;
+  COURSEACTION_ATTACKWAVEDEFENSECENTRALENTITY = 7;
+  COURSEACTION_EXITWORMHOLE = 8;
+  COURSEACTION_EXITWORMHOLERECALL = 9;
 }
 
 enum DeployedFleetState {
@@ -544,6 +504,7 @@ enum ClientModifierType {
   CLIENTMODIFIERTYPE_MODSYNERGYRETALIATIONSQUADSPROMOTIONSHARDCOST = 79005;
   CLIENTMODIFIERTYPE_MODSYNERGYENTERPRISENX01PROMOTIONSHARDCOST = 79006;
   CLIENTMODIFIERTYPE_MODSOLOOUTPOSTARMADAFLEETSIZE = 84001;
+  CLIENTMODIFIERTYPE_MODGROUPBOSSARMADAFLEETSIZE = 97001;
   CLIENTMODIFIERTYPE_MODXINDISCRAPSREWARDS = 242;
   CLIENTMODIFIERTYPE_MODHIROGENRELICSEXOTICBIOTOXINSREWARDS = 244;
   CLIENTMODIFIERTYPE_MODCOMBATTECHNOLOGICALDISTINCTIVENESSREWARDS = 252;
@@ -554,6 +515,12 @@ enum ClientModifierType {
   CLIENTMODIFIERTYPE_MODM80TRANSOGENLOOT = 80002;
   CLIENTMODIFIERTYPE_MODM80TRANSOGENEPICLOOT = 80003;
   CLIENTMODIFIERTYPE_MODSOLOOUTPOSTDUSTLOOT = 84004;
+  CLIENTMODIFIERTYPE_POLARONDAMAGE = 94002;
+  CLIENTMODIFIERTYPE_POLARONLOADSPEED = 94003;
+  CLIENTMODIFIERTYPE_POLARONRELOADSPEED = 94004;
+  CLIENTMODIFIERTYPE_INFUSIONDAM = 94005;
+  CLIENTMODIFIERTYPE_POLARONMITIGATION = 94006;
+  CLIENTMODIFIERTYPE_INFUSIONMITIGATION = 94007;
   CLIENTMODIFIERTYPE_MODNONE = -1000;
   CLIENTMODIFIERTYPE_SHIPDAMAGEPERROUND = -1;
   CLIENTMODIFIERTYPE_SHIPABSORPTION = -2;
@@ -886,6 +853,20 @@ enum InventoryId {
   INVENTORYID_UNDEFINED = -1;
 }
 
+enum EntityType {
+  ENTITYTYPE_INVALID = 0;
+  ENTITYTYPE_PLAYER = 859804212;
+  ENTITYTYPE_ALLIANCE = 1794481137;
+  ENTITYTYPE_DEPLOYEDFLEET = 2129559302;
+  ENTITYTYPE_NPC = 2100681965;
+  ENTITYTYPE_OFFICERS = 1211023646;
+  ENTITYTYPE_SHIP = 73015892;
+  ENTITYTYPE_SYSTEM = 232004982;
+  ENTITYTYPE_PARTY = 2028949976;
+  ENTITYTYPE_GAMEWORLD = 1025095082;
+  ENTITYTYPE_OUTPOST = 853180751;
+}
+
 enum SlotType {
   SLOTTYPE_CONSUMABLE = 0;
   SLOTTYPE_WORKER = 1;
@@ -943,6 +924,7 @@ enum ComponentSubType {
   COMPONENTSUBTYPE_WEAPONKINETIC = 2;
   COMPONENTSUBTYPE_WEAPONANY = 3;
   COMPONENTSUBTYPE_SPECIALMINING = 5;
+  COMPONENTSUBTYPE_WEAPONPOLARON = 6;
 }
 
 enum ConsumableType {
@@ -996,6 +978,7 @@ enum FleetArmadaCategory {
   FLEETARMADACATEGORY_SQUADARMADA = 3;
   FLEETARMADACATEGORY_SOLOOUTPOST = 4;
   FLEETARMADACATEGORY_CROSSALLIANCE = 5;
+  FLEETARMADACATEGORY_GROUPBOSS = 6;
 }
 
 enum OfficerType {
@@ -1024,6 +1007,46 @@ enum AccountState {
   ACCOUNTSTATE_CONSISTENT = 0;
   ACCOUNTSTATE_INCONSISTENT = 1;
   ACCOUNTSTATE_UNKNOWN = 2;
+}
+
+enum ActivatedAbilityType {
+  ACTIVATEDABILITYTYPE_INVALID = 0;
+  ACTIVATEDABILITYTYPE_INSTANTWARP = 1;
+  ACTIVATEDABILITYTYPE_TOWING = 2;
+  ACTIVATEDABILITYTYPE_CLOAKING = 3;
+  ACTIVATEDABILITYTYPE_SUPPORTSHIP = 4;
+  ACTIVATEDABILITYTYPE_DEBUFFSHIP = 5;
+  ACTIVATEDABILITYTYPE_WARSHIELD = 6;
+  ACTIVATEDABILITYTYPE_ARMADASUPPORT = 7;
+  ACTIVATEDABILITYTYPE_WEAPONDAMAGE = 8;
+  ACTIVATEDABILITYTYPE_WEAPONPENETRATION = 9;
+  ACTIVATEDABILITYTYPE_WEAPONSHOTS = 10;
+  ACTIVATEDABILITYTYPE_CRITICALDAMAGE = 11;
+  ACTIVATEDABILITYTYPE_SYSTEMWIDEBUFF = 12;
+  ACTIVATEDABILITYTYPE_SYSTEMWIDESUPREMEBUFF = 13;
+  ACTIVATEDABILITYTYPE_REVEAL = 14;
+  ACTIVATEDABILITYTYPE_DEEPSCAN = 15;
+  ACTIVATEDABILITYTYPE_ISOLYTICDAMAGE = 16;
+  ACTIVATEDABILITYTYPE_ISOLYTICMITIGATION = 17;
+  ACTIVATEDABILITYTYPE_CUTTINGBEAM = 18;
+  ACTIVATEDABILITYTYPE_ASSIMILATION = 19;
+  ACTIVATEDABILITYTYPE_SYSTEMREVEAL = 20;
+  ACTIVATEDABILITYTYPE_WORMHOLE = 21;
+  ACTIVATEDABILITYTYPE_CUTTINGBEAMIMMUNITY = 22;
+  ACTIVATEDABILITYTYPE_SELFHEALING = 24;
+  ACTIVATEDABILITYTYPE_INDESTRUCTIBILITY = 25;
+  ACTIVATEDABILITYTYPE_TAUNT = 71001;
+  ACTIVATEDABILITYTYPE_STATICABILITY = 75001;
+  ACTIVATEDABILITYTYPE_CHARGEDABILITY = 75002;
+  ACTIVATEDABILITYTYPE_CHAINSHOT = 77001;
+  ACTIVATEDABILITYTYPE_CHAINSHOTIMMUNITY = 78001;
+  ACTIVATEDABILITYTYPE_AUTOHUNTING = 83001;
+  ACTIVATEDABILITYTYPE_ENHANCEABILITY = 86001;
+  ACTIVATEDABILITYTYPE_REVEALHOSTILEVGER = 86002;
+  ACTIVATEDABILITYTYPE_BORGSPHEREPROTOCOL = 89001;
+  ACTIVATEDABILITYTYPE_AMPLIFYABILITY = 91001;
+  ACTIVATEDABILITYTYPE_TEMPAUTOHUNTING = 96001;
+  ACTIVATEDABILITYTYPE_POLARONMITIGATIONGIE = 97001;
 }
 
 enum ArmadaTargetType {
@@ -1102,6 +1125,17 @@ enum ChestSourceType {
   CHESTSOURCETYPE_DROPPVE = 2;
   CHESTSOURCETYPE_DROPPVP = 3;
   CHESTSOURCETYPE_DROPSCRAP = 4;
+}
+
+enum QuickScanTargetType {
+  QUICKSCANTARGETTYPE_FLEET = 0;
+  QUICKSCANTARGETTYPE_STARBASE = 1;
+  QUICKSCANTARGETTYPE_PLANET = 2;
+  QUICKSCANTARGETTYPE_SYSTEM = 3;
+  QUICKSCANTARGETTYPE_SATELLITE = 4;
+  QUICKSCANTARGETTYPE_ASB = 5;
+  QUICKSCANTARGETTYPE_OUTPOST = 6;
+  QUICKSCANTARGETTYPE_ARMADA = 7;
 }
 
 enum ActionBehaviours {
@@ -1206,42 +1240,6 @@ enum PeaceShieldType {
   PEACESHIELDTYPE_MINE = 3;
 }
 
-message ActivatedAbilityDataStatusEffect {
-  int64 entityId = 1;
-  EntityType entityType = 2;
-  int64 statusEffect = 3;
-  google.protobuf.Timestamp expiryDate = 4;
-}
-
-message ActivatedAbilityDataCooldown {
-  int64 entityId = 1;
-  EntityType entityType = 2;
-  ActivatedAbilityType activatedAbilityType = 3;
-  google.protobuf.Timestamp expiryDate = 4;
-}
-
-message ActivatedAbilityDeepScanData {
-  int64 starbaseSystemId = 1;
-  google.protobuf.Timestamp starbasePeaceShieldExpiryTimestamp = 2;
-}
-
-message ActivatedAbilityDataMetaEntry {
-  int64 entityId = 1;
-  EntityType entityType = 2;
-  ActivatedAbilityDeepScanData deepScanResponse = 3;
-  bool successful = 4;
-  int64 systemId = 5;
-  google.protobuf.Timestamp expiryDate = 6;
-  int64 abilityId = 7;
-}
-
-message ActivatedAbilityDataResponse {
-  ActivatedAbilityDataStatusEffect statusEffect = 1;
-  ActivatedAbilityDataCooldown cooldown = 2;
-  repeated ActivatedAbilityDataStatusEffect targetedFleetsStatusEffects = 3;
-  repeated ActivatedAbilityDataMetaEntry abilityData = 4;
-}
-
 message AllianceProfile {
   int64 id = 1;
   string name = 2;
@@ -1256,44 +1254,6 @@ message AllianceProfile {
   bool allowApplication = 11;
   string slogan = 12;
   string announcement = 13;
-}
-
-message AllianceDiplomacyRelationshipsResponse {
-  map<int64, int32> relationships = 1;
-}
-
-message AllianceJobEntry {
-  string userId = 1;
-  int32 jobType = 2;
-  google.protobuf.Timestamp jobDueTime = 3;
-  repeated string helpingUserIds = 4;
-}
-
-message AllianceJobHelpInfoResponse {
-  map<string, AllianceJobEntry> jobs = 1;
-}
-
-message AllianceMembersActivityResponse {
-  map<string, int64> membersActivity = 1;
-}
-
-message AllianceMembersContributionResponse {
-  map<string, int64> membersContribution = 1;
-}
-
-message AllianceMembersResponse {
-  map<string, AllianceMemberEntry> members = 1;
-}
-
-message AllianceMemberEntry {
-  int64 rank = 1;
-  google.protobuf.Timestamp createdAt = 2;
-}
-
-message AllianceRankChangeResponse {
-  int64 allianceId = 1;
-  int64 newRankId = 2;
-  string memberUserId = 3;
 }
 
 message ArmadaAttack {
@@ -1351,6 +1311,79 @@ message AwayAssignmentParameters {
   repeated InventoryItem rewards = 9;
   repeated InventoryItem criticalRewards = 10;
   map<int64, int32> criticalTraitScores = 11;
+}
+
+message JournalHeaderProto {
+  int64 id = 1;
+  google.protobuf.Timestamp battleTime = 2;
+  int32 battleType = 3;
+  bool initiatorWins = 4;
+  repeated JournalFleetSummaryProto fleetSummary = 5;
+  int32 flags = 6;
+  MultiTargetArmadasInfoProto multiTargetArmadasInfo = 7;
+  HazardInfoProto hazardInfo = 8;
+  JournalChestDrop chestDrop = 9;
+}
+
+message JournalResponse {
+  int64 id = 1;
+  int64 battleDuration = 2;
+  google.protobuf.Timestamp battleTime = 3;
+  int32 battleType = 4;
+  bool initiatorWins = 5;
+  bool initiatorFiredFirst = 6;
+  string initiatorId = 7;
+  string targetId = 8;
+  int64 systemId = 9;
+  PlanetSlotsConfig.Slot coords = 10;
+  repeated string battleLog = 11;
+  JournalFleetData initiatorFleetData = 12;
+  JournalFleetData targetFleetData = 13;
+  map<int64, int64> resourcesDropped = 14;
+  map<int64, int64> resourcesTransferred = 15;
+  JournalChestDrop chestDrop = 16;
+  JournalContextData battleContextData = 17;
+}
+
+message JournalFleetData {
+  int32 battleDataType = 1;
+  int32 cargoMax = 2;
+  int64 defenseRating = 3;
+  int64 healthRating = 4;
+  int64 attackRating = 5;
+  int64 officerRating = 6;
+  int32 numDrydocks = 7;
+  repeated int64 hullIds = 8;
+  repeated int64 shipIds = 9;
+  repeated int64 initialShipHps = 10;
+  repeated int64 finalShipHps = 11;
+  repeated int64 maxShipHps = 12;
+  repeated int64 initialShipShps = 13;
+  repeated int64 finalShipShps = 14;
+  repeated int64 maxShipShps = 15;
+  repeated float initialShipLevelPercentages = 16;
+  repeated float finalShipLevelPercentages = 17;
+  repeated int32 initialShipLevels = 18;
+  repeated int32 finalShipLevels = 19;
+  CargoProto initialCargo = 20;
+  CargoProto finalCargo = 21;
+  repeated JournalFleetOfficerEntry fleetsOfficers = 22;
+  map<int64, DeployedFleet> deployedFleets = 23;
+  DeployedFleet deployedFleet = 24;
+  repeated CargoProto initialCargoList = 25;
+  repeated CargoProto finalCargoList = 26;
+  repeated int32 cargoMaxList = 27;
+  string armadaOwnerId = 28;
+  IdRefs refIds = 29;
+}
+
+message JournalChestDrop {
+  repeated InventoryItem chestsGained = 1;
+  repeated InventoryItem chestsDiscarded = 2;
+  int32 capacity = 3;
+  int32 currentCount = 4;
+  repeated IdRefs chestIdRefs = 5;
+  repeated string userIdRefs = 6;
 }
 
 message ActiveBuff {
@@ -1418,6 +1451,29 @@ message OptimisedGalaxy {
   repeated FactionIds factionList = 38;
   repeated FactionInfluences factionInfluenceList = 39;
   repeated bool hasOutpost = 40;
+  repeated int32 hideWarpPathIndices = 41;
+}
+
+message CargoProto {
+  map<int64, int64> resources = 1;
+}
+
+message Course {
+  repeated NodeAddress systemAddresses = 1;
+  NodeAddress targetNodeAddress = 2;
+  Coordinates target = 3;
+  NodeAddress currentNodeAddress = 4;
+  Coordinates start = 5;
+  Coordinates end = 6;
+  Coordinates source = 7;
+  string userId = 8;
+  int64 fleetId = 9;
+  float duration = 10;
+  NodeAddress sourceNodeAddress = 11;
+  google.protobuf.Timestamp sourceStartTime = 12;
+  google.protobuf.Timestamp startTime = 13;
+  CourseAction action = 14;
+  map<string, string> attributes = 15;
 }
 
 message DeployedFleet {
@@ -1452,7 +1508,7 @@ enum OutpostMarauderType {
   map<int64, int32> shipLevels = 24;
   map<int64, float> shipLevelPercentages = 25;
   int64 battleOpponentFleetId = 26;
-  bool battleWon = 27;
+  optional bool battleWon = 27;
   google.protobuf.Timestamp battleStartTime = 28;
   map<int64, DeployedShip> deployedShips = 29;
   int64 armadaAttackId = 30;
@@ -1465,10 +1521,31 @@ enum OutpostMarauderType {
   DamageSources causeOfDestruction = 37;
   repeated StatusCounter statusCounters = 38;
   OutpostMarauderType outpostMarauderType = 39;
+  FleetMiningSlot dockPointData = 40;
+  Course currentCourse = 41;
+  bool isMining = 42;
+  bool isDestroyed = 43;
+  Point currentCoords = 44;
+  DeployedFleetAdditionalData fleetData = 45;
+  IdRefs idRefs = 46;
+  map<int64, DeployedFleetShipComponents> shipComponents = 47;
+  int64 marauderGroupId = 48;
+  DeployedFleetHailingFrequencySent lastHailingFrequencySent = 49;
+  map<int64, float> internalStats = 50;
+  google.protobuf.Timestamp stateUpdatedAt = 51;
+  map<int32, int64> statusEffectDurations = 52;
 }
 
 message ShipAttributes {
   map<int32, float> shipAttributes_ = 1;
+}
+
+message DeployedFleetsResponse {
+  map<int64, DeployedFleet> deployedFleets = 1;
+}
+
+message MyDeployedFleetsResponse {
+  map<int64, DeployedFleet> myDeployedFleets = 1;
 }
 
 message DeployedShip {
@@ -1479,6 +1556,17 @@ message ForbiddenTechData {
   int64 id = 1;
   int32 level = 2;
   int32 tier = 3;
+}
+
+message StatusCounter {
+  int64 statusId = 1;
+  int64 counter = 2;
+}
+
+message FleetDockPointMeta {
+  int64 collectableResourceAmount = 1;
+  int32 fleetThreatLevel = 2;
+  float miningRateMultiplier = 3;
 }
 
 message FactionSpec {
@@ -1507,12 +1595,19 @@ message FactionStandingsResponse {
   map<int64, FactionStandingEntry> factionTiers = 1;
 }
 
-message FleetSkillEntry {
-  map<int32, int64> cooldowns = 1;
-}
-
-message FleetSkillsResponse {
-  map<int64, FleetSkillEntry> playerFleetSkills = 1;
+message PlayerShipData {
+  int64 id = 1;
+  int32 tier = 2;
+  int64 hullId = 3;
+  repeated int64 components = 4;
+  int32 level = 5;
+  float levelPercentage = 6;
+  float damage = 7;
+  float shieldDamage = 8;
+  google.protobuf.Timestamp lastUpdateTime = 9;
+  optional bool isDestroyed = 10;
+  DamageSources causeOfDestruction = 11;
+  map<int32, int64> cosmetics = 12;
 }
 
 message ForbiddenTech {
@@ -1557,6 +1652,10 @@ message GalacticAnomaly {
   map<int64, SystemBuffs> anomalies = 3;
 }
 
+message DockingPointsResponse {
+  map<int64, FleetMiningSlotList> mines = 1;
+}
+
 message IdRefs {
   string artFileReference = 1;
   int64 locaId = 2;
@@ -1568,6 +1667,28 @@ message NodeAddress {
   int64 system = 2;
   int64 planet = 3;
   int32 instance = 4;
+}
+
+message NodeSystemEntry {
+  TreeNodeMessage treeNode = 1;
+  NodeSystemConfigMessage systemConfiguration = 2;
+  map<int32, NodeSystemChildGroup> staticChildren = 3;
+}
+
+message NodeSystemResponse {
+  NodeSystemEntry system = 1;
+}
+
+message PlayerContainerResponse {
+  map<int64, PlayerContainerSlot> containers = 1;
+}
+
+message TreeNodeMessage {
+  int64 id = 1;
+  int64 parent = 2;
+  int32 type = 3;
+  PlanetSlotsConfig.Slot coords = 4;
+  map<string, string> attributes = 5;
 }
 
 message GameActivity {
@@ -1649,6 +1770,35 @@ oneof Params {
 message StarbaseConstructionParams {
   int64 moduleId = 1;
   int32 level = 2;
+}
+
+message FleetMiningNodeParams {
+  int64 amount = 1;
+  int64 resourceId = 2;
+  float rate = 3;
+  int32 level = 4;
+  int32 captureNodeBasePoints = 5;
+}
+
+message FleetMiningSlot {
+enum DockPointType {
+  DOCKPOINTTYPE_MINING = 0;
+  DOCKPOINTTYPE_CAPTURING = 1;
+  DOCKPOINTTYPE_OUTPOST = 2;
+}
+
+  int64 slotId = 1;
+  DockPointType dockPointType = 2;
+  int64 slotIndex = 3;
+  string playerId = 4;
+  int64 deployedFleetId = 5;
+  bool isOccupied = 6;
+  google.protobuf.Timestamp occupyTime = 7;
+  FleetDockPointMeta metadata = 8;
+  int64 parentId = 9;
+  bool isLockedInBattle = 10;
+  FleetMiningNodeParams pointData = 11;
+  bool isActive = 12;
 }
 
 message ActiveMission {
@@ -2175,11 +2325,6 @@ message OutpostUpgradeSpec {
   repeated OutpostUpgradeLevelSpec levels = 3;
 }
 
-message UpgradeLevel {
-  int64 upgradeId = 1;
-  int32 level = 2;
-}
-
 message Party {
 oneof Params {
   InstancedPvPPartyParams instancedPvpParams = 9;
@@ -2228,10 +2373,6 @@ message Inventory {
   int32 numExtensions = 4;
 }
 
-message ResourcesResponse {
-  repeated ResourceEntry resources = 1;
-}
-
 message ResearchTreeSpec {
   int64 id = 1;
   IdRefs idRefs = 2;
@@ -2241,6 +2382,13 @@ message ResearchTreeSpec {
   int64 factionId = 6;
   EntityType entityType = 7;
   int64 entityId = 8;
+}
+
+message BridgeCrewOfficer {
+  int64 id = 1;
+  int32 level = 2;
+  int32 rank = 3;
+  int32 slotIndex = 4;
 }
 
 message QuickScanFleetData {
@@ -2269,6 +2417,67 @@ message FleetCrewData {
   Rarity chestMtaRarity = 17;
   IdRefs secondaryChestIdRefs = 18;
   Rarity secondaryChestRarity = 19;
+}
+
+message QuickScanFleetResultAttributes {
+  DeployedFleetType fleetType = 1;
+  int64 targetFleetId = 2;
+  string targetId = 3;
+  int64 offenseRating = 4;
+  int64 defenseRating = 5;
+  map<int64, int64> resources = 6;
+  int64 officerRating = 7;
+  int64 cargoSpace = 8;
+  int64 factionId = 9;
+  IdRefs idRefs = 10;
+  IdRefs chestIdRefs = 11;
+  IdRefs chestMtaIdRefs = 12;
+  IdRefs secondaryChestIdRefs = 13;
+  repeated BridgeCrewOfficer bridgeOfficers = 14;
+  int64 participatingInArmadaAttackId = 15;
+  int64 outpostId = 16;
+  int64 targetHullId = 17;
+  int32 crewSize = 18;
+}
+
+message QuickScanOutpostResultAttributes {
+  int64 factionId = 1;
+  int64 strength = 2;
+  repeated int64 outpostShipHullIds = 3;
+}
+
+message QuickScanPlanetResultAttributes {
+  int32 numFleets = 1;
+  repeated int64 targetedByArmadaAttackIds = 2;
+  int32 numStarbases = 3;
+  int32 numFreeStarbaseSlots = 4;
+  bool mineable = 5;
+  repeated int64 miningSlotIds = 6;
+  bool missionsAvailable = 7;
+  repeated int64 missionIds = 8;
+  int32 playerLevelMin = 9;
+  int32 playerLevelMax = 10;
+}
+
+message QuickScanResultsResponse {
+  map<string, QuickScanResultEntry> results = 1;
+}
+
+message QuickScanStarbaseResultAttributes {
+  string ownerName = 1;
+  int64 ownerAllianceId = 2;
+  int32 ownerLevel = 3;
+  string ownerUserId = 4;
+  string ownerId = 5;
+  int32 numDrydocks = 6;
+  StarbaseShield playerShield = 7;
+  google.protobuf.Timestamp ceasefireBrokenAt = 8;
+}
+
+message QuickScanSystemResultAttributes {
+  int32 numFleets = 1;
+  repeated int64 targetedByArmadaAttackIds = 2;
+  int32 numPlanets = 3;
 }
 
 message StarbaseDetailedScan {
@@ -2348,6 +2557,8 @@ message FleetCommanderSlotParams {
   map<int64, int64> activatedAbilityDurationExpiration = 2;
   map<int64, int64> activatedAbilityCooldownExpiration = 3;
   int32 order = 4;
+  map<int64, int64> activatedAbilityDurationTotal = 5;
+  map<int64, int64> activatedAbilityCooldownTotal = 6;
 }
 
 message SelectableSkillSlotParams {
@@ -2571,6 +2782,7 @@ message CoreStatModifier {
   int64 forbiddenTechSlot2SpecId = 36;
   int32 forbiddenTechSlot2TierReq = 37;
   map<int64, int32> forbiddenTechSlot2Cost = 38;
+  map<int64, int64> abilityUnlockBuffIds = 40;
 }
 
 message JobSpeedupResourceSpec {
@@ -2786,18 +2998,14 @@ message ThreatConfig {
   map<string, double> staticDouble = 4;
 }
 
-message UserHistoryResponse {
-  map<string, bool> userHistory = 1;
-}
-
 message UserProfile {
   string userId = 1;
   string name = 2;
-  int32 level = 3;
-  int32 levelLastAwarded = 4;
+  fixed32 level = 3;
+  fixed32 levelLastAwarded = 4;
   uint64 xp = 5;
   int64 allianceId = 6;
-  int32 ftueStage = 7;
+  fixed32 ftueStage = 7;
   uint64 militaryMight = 8;
   uint64 battleRating = 9;
   map<int64, int64> cosmetics = 10;
@@ -2848,6 +3056,44 @@ message CheckAccountResponse {
   repeated ServerInstanceInfo instances = 4;
 }
 
+message ActivatedAbilityDeepScanData {
+  int64 starbaseSystemId = 1;
+  google.protobuf.Timestamp starbasePeaceShieldExpiryTimestamp = 2;
+}
+
+message ActivatedAbilityDataStatusEffect {
+  int64 entityId = 1;
+  EntityType entityType = 2;
+  int64 statusEffect = 3;
+  google.protobuf.Timestamp expiryDate = 4;
+  int64 totalDurationSeconds = 5;
+}
+
+message ActivatedAbilityDataCooldown {
+  int64 entityId = 1;
+  EntityType entityType = 2;
+  ActivatedAbilityType activatedAbilityType = 3;
+  google.protobuf.Timestamp expiryDate = 4;
+  int64 totalDurationSeconds = 5;
+}
+
+message ActivatedAbilityDataMetaEntry {
+  int64 entityId = 1;
+  EntityType entityType = 2;
+  ActivatedAbilityDeepScanData deepScanResponse = 3;
+  bool successful = 4;
+  int64 systemId = 5;
+  google.protobuf.Timestamp expiryDate = 6;
+  int64 abilityId = 7;
+}
+
+message ActivatedAbilityDataResponse {
+  ActivatedAbilityDataStatusEffect statusEffect = 1;
+  ActivatedAbilityDataCooldown cooldown = 2;
+  repeated ActivatedAbilityDataStatusEffect targetedFleetsStatusEffects = 3;
+  repeated ActivatedAbilityDataMetaEntry abilityData = 4;
+}
+
 message AllianceMembersStarbasesLocations {
   map<string, NodeAddress> allianceMembersStarbasesLocations_ = 1;
 }
@@ -2860,9 +3106,37 @@ message AllianceApplication {
   google.protobuf.Timestamp expireAt = 5;
 }
 
+message AllianceMembersContributionResponse {
+  map<string, int64> membersContribution = 1;
+}
+
 message AllianceGameProperty {
   string propertyName = 1;
   repeated string valueList = 2;
+}
+
+message AllianceJobEntry {
+  string userId = 1;
+  int32 jobType = 2;
+  google.protobuf.Timestamp jobDueTime = 3;
+  repeated string helpingUserIds = 4;
+}
+
+message AllianceJobHelpInfoResponse {
+  map<string, AllianceJobEntry> jobs = 1;
+}
+
+message AllianceMembersActivityResponse {
+  map<string, int64> membersActivity = 1;
+}
+
+message AllianceMemberEntry {
+  int64 rank = 1;
+  google.protobuf.Timestamp createdAt = 2;
+}
+
+message AllianceMembersResponse {
+  map<string, AllianceMemberEntry> members = 1;
 }
 
 message GetAllianceProfilesResponse {
@@ -2883,6 +3157,12 @@ message AllianceInvite {
   int64 id = 1;
 }
 
+message AllianceRankChangeResponse {
+  int64 allianceId = 1;
+  int64 newRankId = 2;
+  string memberUserId = 3;
+}
+
 message AllianceMembersStarbasesLocationsResponse {
   AllianceMembersStarbasesLocations allianceMembersStarbasesLocations = 1;
 }
@@ -2899,6 +3179,10 @@ message AllianceCanInviteResponse {
 
 message AllianceSetDiplomacyResponse {
   AllianceDiplomacyStatus status = 1;
+}
+
+message AllianceDiplomacyRelationshipsResponse {
+  map<int64, int32> relationships = 1;
 }
 
 message AllianceGetBankResourcesResponse {
@@ -2920,6 +3204,14 @@ message AllianceApplicationResponse {
 message AllianceTagSpec {
   int32 id = 1;
   int32 category = 2;
+}
+
+message AllianceContainerSlot {
+  repeated string allianceIds = 1;
+}
+
+message AllianceContainerResponse {
+  map<int64, AllianceContainerSlot> containers = 1;
 }
 
 message ArmadaTargetInfo {
@@ -2991,6 +3283,32 @@ message ArmadaPvpSpec {
 
 message AwayAssignmentUserListResponse {
   repeated AwayAssignmentInstance instances = 1;
+}
+
+message JournalFleetOfficerEntry {
+  int64 fleetId = 1;
+  repeated BridgeCrewOfficer officers = 2;
+  int32 crewSize = 3;
+}
+
+message JournalMultitargetArmadaInfo {
+  int64 mtaId = 1;
+  int32 mtaSize = 2;
+}
+
+message JournalGalacticAnomalyData {
+  int64 tournamentId = 1;
+  map<int64, int32> systemBuffs = 2;
+}
+
+message JournalContextDataInner {
+  JournalMultitargetArmadaInfo multitargetArmadaInformation = 1;
+  int32 flags = 2;
+  JournalGalacticAnomalyData galacticAnomalyData = 3;
+}
+
+message JournalContextData {
+  JournalContextDataInner contextDataMapping = 1;
 }
 
 message Buff {
@@ -3117,6 +3435,37 @@ message BattleConfig {
   map<string, float> static = 13;
 }
 
+message JournalFleetSummaryProto {
+  string userId = 1;
+  string armadaOwnerId = 2;
+  int64 fleetId = 3;
+  int32 deployedFleetType = 4;
+  int32 fleetDataType = 5;
+  IdRefs fleetRefIds = 6;
+  int64 captainId = 7;
+  repeated int64 hullIds = 8;
+  repeated int64 finalShipHps = 9;
+}
+
+message MultiTargetArmadasInfoProto {
+  int32 size = 1;
+  repeated string wins = 2;
+  repeated string losses = 3;
+  JournalChestDrop chestDrop = 4;
+}
+
+message HazardInfoProto {
+  int32 systemId = 1;
+}
+
+message BattleResultHeadersResponse {
+  repeated JournalHeaderProto headers = 1;
+}
+
+message HazardResultHeadersResponse {
+  repeated JournalHeaderProto headers = 1;
+}
+
 message ChallengeConfig {
   int32 minimumLevelRequired = 1;
 }
@@ -3219,6 +3568,15 @@ message FleetRepairCosts {
   bool isDamaged = 5;
 }
 
+message FleetSkillEntry {
+  map<int32, int64> cooldowns = 1;
+  map<int32, int64> cooldownDurations = 2;
+}
+
+message FleetSkillsResponse {
+  map<int64, FleetSkillEntry> playerFleetSkills = 1;
+}
+
 message ForbiddenTechConfig {
   int32 minimumLevelRequired = 1;
 }
@@ -3303,6 +3661,21 @@ message FtueFleetPosition {
   repeated int64 starterOfficers = 4;
 }
 
+message NodeSystemConfigMessage {
+  repeated int64 miningSetupIds = 1;
+  int64 miningMaxActiveNodes = 2;
+  int64 level = 3;
+  int64 faction = 4;
+  bool playerPositioning = 5;
+  bool ftue = 6;
+  int64 priority = 7;
+  int32 factionInfluence = 8;
+}
+
+message NodeSystemChildGroup {
+  map<int64, NodeSystemEntry> nodes = 1;
+}
+
 message OfficerConfig {
   map<int32, int32> statMaxima = 1;
 }
@@ -3327,6 +3700,10 @@ message ResourceEntry {
   int64 id = 1;
   int64 currentAmount = 2;
   int64 upperCapacity = 3;
+}
+
+message ResourcesResponse {
+  repeated ResourceEntry resources = 1;
 }
 
 message ResearchConfig {
@@ -3433,10 +3810,7 @@ enum Type {
   TYPE_ARMADAATTACK = 76;
   TYPE_ARMADAATTACKSPECS = 77;
   TYPE_ARMADAATTACKSYSTEMLIST = 78;
-  TYPE_ARMADAATTACKUSERLIST = 79;
   TYPE_ARMADACONFIG = 80;
-  TYPE_ARMADAATTACKALLIANCEATTACKINGLIST = 81;
-  TYPE_ARMADAATTACKINCOMINGTHREATLIST = 82;
   TYPE_SERVERTRANSFERCONFIG = 83;
   TYPE_MININGSETUPCONFIG = 84;
   TYPE_SCRAPYARDSPECS = 85;
@@ -3523,7 +3897,6 @@ enum Type {
   TYPE_GAMEACTIVITYDETAILEDSPEC = 166;
   TYPE_GAMEACTIVITYSCHEDULESPEC = 167;
   TYPE_ALLIANCEPARTIES = 168;
-  TYPE_PLAYERPARTY = 169;
   TYPE_PARTY = 200;
   TYPE_CREATEDPARTY = 201;
   TYPE_PARTYSPECS = 202;
@@ -3595,7 +3968,8 @@ enum Type {
   TYPE_OUTPOSTSTATICSPECS = 8405;
   TYPE_GALACTICANOMALYBUFFSPECS = 8501;
   TYPE_DYNAMICGALAXYDATASYNC = 8502;
-  TYPE_CROSSALLIANCEARMADAS = 87001;
+  TYPE_IRSDEEPLINKSSPECS = 8503;
+  TYPE_TEMPASAREQRESAMOUNT = 8504;
   TYPE_TRACKER = 9301;
   TYPE_RESEARCHCONFIG = 91100;
 }
@@ -3643,6 +4017,15 @@ message RespawnMarauderTimersToolingResponse {
   google.protobuf.Timestamp timeToRespawn = 1;
 }
 
+message UserHistoryResponse {
+  map<string, bool> userHistory = 1;
+}
+
+message Coordinates {
+  float x = 1;
+  float y = 2;
+}
+
 message WarpData {
   repeated int64 nodeIds = 1;
   int32 endX = 2;
@@ -3651,15 +4034,51 @@ message WarpData {
   int64 destinationNodeId = 5;
 }
 
-message StatusCounter {
-  int64 statusId = 1;
-  int64 counter = 2;
+message DeployedFleetShipComponents {
+  repeated int64 componentIds = 1;
+}
+
+message DeployedFleetCargo {
+  map<int64, int64> resources = 1;
+}
+
+message DeployedFleetAdditionalData {
+  DeployedFleetCargo cargo = 1;
+  int64 cargoMax = 2;
+  int64 dockPointId = 3;
+  int64 armadaAttackId = 4;
+}
+
+message DeployedFleetHailingFrequencySent {
+  int64 targetId = 1;
+  int64 id = 2;
+  google.protobuf.Timestamp timestamp = 3;
 }
 
 message Error {
   int32 code = 1;
   string type = 2;
   string error_ = 3;
+}
+
+message PlayerFleetData {
+  repeated int64 shipIds = 1;
+  int32 drydockId = 2;
+  repeated int64 officersIds = 3;
+  map<int64, int64> repairCost = 4;
+  map<int64, int64> instantRepairCost = 5;
+  JobType jobType = 6;
+  int64 repairTime = 7;
+  bool precalculatedRepair = 8;
+  int64 forbiddenTechRating = 9;
+}
+
+message PlayerFleetsResponse {
+  map<int64, PlayerFleetData> fleets = 1;
+}
+
+message PlayerShipsResponse {
+  map<int64, PlayerShipData> ships = 1;
 }
 
 message ForbiddenTechChance {
@@ -3674,6 +4093,14 @@ message ForbiddenTechInstance {
 
 message ForbiddenTechsResponse {
   repeated ForbiddenTech forbiddenTechs = 1;
+}
+
+message FleetMiningSlotList {
+  repeated FleetMiningSlot slots = 1;
+}
+
+message PlayerContainerSlot {
+  repeated string playerIds = 1;
 }
 
 message GameActivityResultsResponse {
@@ -3827,6 +4254,11 @@ message OfficersResponse {
   repeated Officer officers = 1;
 }
 
+message UpgradeLevel {
+  int64 upgradeId = 1;
+  int32 level = 2;
+}
+
 message OutpostUpgradeLevelSpec {
   map<int64, int64> costs = 1;
   int32 requirementLevel = 2;
@@ -3909,19 +4341,6 @@ message PartyResponse {
 
 message PlayerPartyResponse {
   PartyResponse response = 1;
-}
-
-message PlayerShipData {
-  int64 id = 1;
-  int32 tier = 2;
-  int64 hullId = 3;
-  repeated int64 components = 4;
-  int32 level = 5;
-  float levelPercentage = 6;
-}
-
-message PlayerShipsResponse {
-  map<int64, PlayerShipData> ships = 1;
 }
 
 message PlanetaryBaseSpec {
@@ -4101,6 +4520,22 @@ message PrestigeResearchIds {
 
 message PrestigeData {
   map<int64, PrestigeResearchIds> prestigeData_ = 1;
+}
+
+message MarauderQuickScanResponse {
+  repeated QuickScanFleetResultAttributes results = 1;
+}
+
+message QuickScanResultEntry {
+oneof TypedAttributes {
+  QuickScanFleetResultAttributes fleetResult = 2;
+  QuickScanPlanetResultAttributes planetResult = 3;
+  QuickScanStarbaseResultAttributes starbaseResult = 4;
+  QuickScanSystemResultAttributes systemResult = 5;
+  QuickScanOutpostResultAttributes outpostResult = 6;
+}
+
+  QuickScanTargetType targetType = 1;
 }
 
 message CrewData {
@@ -4822,6 +5257,10 @@ message StaticSyncLeasedQueueSpecsResponse {
   repeated LeasedQueueSpec leasedQueueSpecs = 1;
 }
 
+message StaticSyncIrsDeeplinksSpecsResponse {
+  repeated IrsDeeplinksSpec irsDeeplinksSpecs = 1;
+}
+
 message StaticSyncOutpostStaticDataResponse {
   OutpostStaticSpecs outpostStaticSpecs = 1;
 }
@@ -4832,6 +5271,10 @@ message StaticSyncResearchConfResponse {
 
 message StaticSyncPlanetarySpecsResponse {
   PlanetaryStaticSpecs planetaryStaticSpecs = 1;
+}
+
+message StaticSyncTemporaryActivatedAbilityResponse {
+  int64 tempAsaReqResAmount = 1;
 }
 
 message HazardSpec {
@@ -4860,6 +5303,19 @@ message ComponentSlotModifier {
 message ImpulseSpec {
   float dodge = 1;
   float impulse = 2;
+}
+
+message IrsDeeplinksSpecsResponse {
+  repeated IrsDeeplinksSpec irsDeeplinksSpecs = 1;
+}
+
+message IrsDeeplinksSpec {
+  int64 id = 1;
+  string idStr = 2;
+  int64 resourceId = 3;
+  int32 minLevel = 4;
+  int32 maxLevel = 5;
+  repeated string links = 6;
 }
 
 message LeasedQueueRecord {
@@ -5228,6 +5684,19 @@ message ResourceHarvester {
   float currentAmount = 4;
   bool isActive = 5;
   float totalAmount = 6;
+}
+
+message ResourceHarvesterEntry {
+  google.protobuf.Timestamp lastSnapshot = 1;
+  google.protobuf.Timestamp lastHarvest = 2;
+  double currentAmount = 3;
+  bool isActive = 4;
+  double totalAmount = 5;
+  int32 id = 6;
+}
+
+message ResourceHarvestersResponse {
+  repeated ResourceHarvesterEntry producers = 1;
 }
 
 message TraitsSpec {
@@ -5606,12 +6075,4 @@ message WaveDefenseChallengeDataResponse {
 
 message ActiveWormholesResponse {
   repeated Wormhole wormholes = 1;
-}
-
-message JournalHeaderProto {
-  int64 id = 1;
-}
-
-message BattleResultHeadersResponse {
-  repeated JournalHeaderProto headers = 1;
 }

@@ -2,6 +2,7 @@
 #include "errormsg.h"
 #include "file.h"
 #include "str_utils.h"
+#include "journal_decoder.h"
 
 #include <Digit.PrimeServer.Models.pb.h>
 #include <il2cpp-api-types.h>
@@ -989,11 +990,21 @@ static void ship_combat_log_data()
         continue;
       }
 
-      try {
-        battle_json = std::move(json::parse(battle_log));
-      } catch (const json::exception& e) {
-        spdlog::error("Error parsing journal response from game server: {}", e.what());
-        continue;
+      if (data_sync::IsJsonBody(battle_log)) {
+        try {
+          battle_json = std::move(json::parse(battle_log));
+        } catch (const json::exception& e) {
+          spdlog::error("Error parsing journal response from game server: {}", e.what());
+          continue;
+        }
+      } else {
+        std::string decode_error;
+        auto        decoded_journal = data_sync::JournalFromProtobuf(battle_log, &decode_error);
+        if (!decoded_journal) {
+          spdlog::error("Error decoding journal response from game server: {}", decode_error);
+          continue;
+        }
+        battle_json = json{{"journal", std::move(*decoded_journal)}};
       }
 
       const auto& journal              = battle_json["journal"];

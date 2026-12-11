@@ -12,6 +12,28 @@ enum AnimationOnClaimType {
   ANIMATIONONCLAIMTYPE_FLYOUT = 1;
 }
 
+enum SeasonHubBlockType {
+  SEASONHUBBLOCKTYPE_BLOCKTYPEFALLBACK = 0;
+  SEASONHUBBLOCKTYPE_BLOCKTYPESEASONBRIEF = 1;
+  SEASONHUBBLOCKTYPE_BLOCKTYPETOURNAMENT = 2;
+  SEASONHUBBLOCKTYPE_BLOCKTYPELEADERBOARD = 3;
+  SEASONHUBBLOCKTYPE_BLOCKTYPEBATTLEPASS = 4;
+  SEASONHUBBLOCKTYPE_BLOCKTYPEVIRTUALBUNDLE = 5;
+  SEASONHUBBLOCKTYPE_BLOCKTYPEPREMIUMBUNDLE = 6;
+  SEASONHUBBLOCKTYPE_BLOCKTYPENEWS = 7;
+  SEASONHUBBLOCKTYPE_BLOCKTYPEVIDEO = 8;
+  SEASONHUBBLOCKTYPE_BLOCKTYPESHIP = 9;
+  SEASONHUBBLOCKTYPE_BLOCKTYPEOFFICER = 10;
+  SEASONHUBBLOCKTYPE_BLOCKTYPEFORBIDDENTECH = 11;
+  SEASONHUBBLOCKTYPE_BLOCKTYPEARTIFACT = 12;
+  SEASONHUBBLOCKTYPE_BLOCKTYPEMISSION = 13;
+  SEASONHUBBLOCKTYPE_BLOCKTYPERESEARCH = 14;
+  SEASONHUBBLOCKTYPE_BLOCKTYPEFEATURESPOTLIGHT = 15;
+  SEASONHUBBLOCKTYPE_BLOCKTYPEMILESTONE = 16;
+  SEASONHUBBLOCKTYPE_BLOCKTYPEREFINERY = 17;
+  SEASONHUBBLOCKTYPE_BLOCKTYPESEASONSTORE = 18;
+}
+
 enum ClaimGrantState {
   CLAIMGRANTSTATE_UNSPECIFIED = 0;
   CLAIMGRANTSTATE_APPLIED = 1;
@@ -49,6 +71,7 @@ message Bundle {
   int32 pityCount = 20;
   string popupAssetFilename = 21;
   bool isChainedOffer = 22;
+  int64 storeBundleId = 23;
 }
 
 message Translation {
@@ -114,6 +137,17 @@ message OfferDetails {
   bool cooldownConfigured = 8;
 }
 
+message SeasonHubResponse {
+  int32 version = 1;
+  string id = 2;
+  int32 currentEpisode = 4;
+  int32 totalEpisodes = 5;
+  int32 weekCycle = 6;
+  google.protobuf.Timestamp seasonStartTime = 7;
+  google.protobuf.Timestamp seasonEndTime = 8;
+  SeasonHubLayoutConfig layout = 9;
+}
+
 message TranslationsContainer {
   repeated TranslationSection sections = 1;
 }
@@ -137,6 +171,37 @@ message RewardInfo {
   Order order = 1;
   repeated BundleContent orderBundles = 2;
   repeated int64 data = 3;
+}
+
+message SeasonHubLayoutConfig {
+  string id = 1;
+  repeated int64 currencies = 2;
+  repeated SeasonHubBlock blocks = 3;
+  google.protobuf.Timestamp startTime = 4;
+  google.protobuf.Timestamp endTime = 5;
+  int32 gridRowSize = 6;
+  int32 gridColumnSize = 7;
+}
+
+message SeasonHubBlock {
+  string id = 1;
+  int32 row = 2;
+  int32 column = 3;
+  int32 rowSpan = 4;
+  int32 colSpan = 5;
+  repeated ContentRef contentRefs = 6;
+}
+
+message ContentRef {
+  SeasonHubBlockType type = 1;
+  string id = 2;
+  SeasonHubIdRefs idRefs = 3;
+}
+
+message SeasonHubIdRefs {
+  string artFileReference = 1;
+  int64 locaId = 2;
+  int64 artId = 3;
 }
 
 message Bucket {
