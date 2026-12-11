@@ -12,7 +12,7 @@
         ["abseil 20250512.1#f56260b5"] = {
             repo = {
                 branch = "master",
-                commit = "a8f7a68f42657ca25e9d870d8c34f09b7e7cc77a",
+                commit = "0cdba574b9b51a5e27b3f3324c03452e3dab830c",
                 url = "https://github.com/xmake-io/xmake-repo.git"
             },
             version = "20250512.1"
@@ -20,23 +20,21 @@
         ["cmake#f56260b5"] = {
             repo = {
                 branch = "master",
-                commit = "a8f7a68f42657ca25e9d870d8c34f09b7e7cc77a",
+                commit = "0cdba574b9b51a5e27b3f3324c03452e3dab830c",
                 url = "https://github.com/xmake-io/xmake-repo.git"
             },
             version = "4.3.4"
         },
-        ["cpr#f56260b5"] = {
+        ["cpr 1.15.1#f56260b5"] = {
             repo = {
-                branch = "master",
-                commit = "a8f7a68f42657ca25e9d870d8c34f09b7e7cc77a",
-                url = "https://github.com/xmake-io/xmake-repo.git"
+                url = "xmake-packages"
             },
-            version = "1.14.2"
+            version = "1.15.1"
         },
         ["eabase#f56260b5"] = {
             repo = {
                 branch = "master",
-                commit = "a8f7a68f42657ca25e9d870d8c34f09b7e7cc77a",
+                commit = "0cdba574b9b51a5e27b3f3324c03452e3dab830c",
                 url = "https://github.com/xmake-io/xmake-repo.git"
             },
             version = "2.09.12"
@@ -44,7 +42,7 @@
         ["eastl#f56260b5"] = {
             repo = {
                 branch = "master",
-                commit = "a8f7a68f42657ca25e9d870d8c34f09b7e7cc77a",
+                commit = "0cdba574b9b51a5e27b3f3324c03452e3dab830c",
                 url = "https://github.com/xmake-io/xmake-repo.git"
             },
             version = "3.27.01"
@@ -52,7 +50,7 @@
         ["inifile-cpp#f56260b5"] = {
             repo = {
                 branch = "master",
-                commit = "a8f7a68f42657ca25e9d870d8c34f09b7e7cc77a",
+                commit = "0cdba574b9b51a5e27b3f3324c03452e3dab830c",
                 url = "https://github.com/xmake-io/xmake-repo.git"
             },
             version = "2025.02.11"
@@ -61,7 +59,7 @@
             repo = {
                 url = "xmake-packages"
             },
-            version = "8.21.0"
+            version = "8.24.0"
         },
         ["libil2cpp#f56260b5"] = {
             version = "latest"
@@ -75,7 +73,7 @@
         ["ninja#f56260b5"] = {
             repo = {
                 branch = "master",
-                commit = "a8f7a68f42657ca25e9d870d8c34f09b7e7cc77a",
+                commit = "0cdba574b9b51a5e27b3f3324c03452e3dab830c",
                 url = "https://github.com/xmake-io/xmake-repo.git"
             },
             version = "v1.13.2"
@@ -83,45 +81,43 @@
         ["nlohmann_json#f56260b5"] = {
             repo = {
                 branch = "master",
-                commit = "a8f7a68f42657ca25e9d870d8c34f09b7e7cc77a",
+                commit = "0cdba574b9b51a5e27b3f3324c03452e3dab830c",
                 url = "https://github.com/xmake-io/xmake-repo.git"
             },
             version = "v3.12.0"
         },
         ["openssl3#f56260b5"] = {
             repo = {
-                branch = "master",
-                commit = "a8f7a68f42657ca25e9d870d8c34f09b7e7cc77a",
-                url = "https://github.com/xmake-io/xmake-repo.git"
+                url = "xmake-packages"
             },
-            version = "3.6.3"
+            version = "3.5.10"
         },
         ["pkg-config#f56260b5"] = {
             repo = {
                 branch = "master",
-                commit = "a8f7a68f42657ca25e9d870d8c34f09b7e7cc77a",
+                commit = "0cdba574b9b51a5e27b3f3324c03452e3dab830c",
                 url = "https://github.com/xmake-io/xmake-repo.git"
             },
             version = "latest"
         },
-        ["protobuf 35.1#f56260b5"] = {
+        ["protobuf 36.2#f56260b5"] = {
             repo = {
                 url = "xmake-packages"
             },
-            version = "35.1"
+            version = "36.2"
         },
-        ["simdutf#f56260b5"] = {
+        ["simdutf v9.5.0#f56260b5"] = {
             repo = {
                 branch = "master",
-                commit = "a8f7a68f42657ca25e9d870d8c34f09b7e7cc77a",
+                commit = "0cdba574b9b51a5e27b3f3324c03452e3dab830c",
                 url = "https://github.com/xmake-io/xmake-repo.git"
             },
-            version = "v8.2.0"
+            version = "v9.5.0"
         },
         ["spdlog#f56260b5"] = {
             repo = {
                 branch = "master",
-                commit = "a8f7a68f42657ca25e9d870d8c34f09b7e7cc77a",
+                commit = "0cdba574b9b51a5e27b3f3324c03452e3dab830c",
                 url = "https://github.com/xmake-io/xmake-repo.git"
             },
             version = "v1.17.0"
@@ -135,7 +131,7 @@
         ["toml++#f56260b5"] = {
             repo = {
                 branch = "master",
-                commit = "a8f7a68f42657ca25e9d870d8c34f09b7e7cc77a",
+                commit = "0cdba574b9b51a5e27b3f3324c03452e3dab830c",
                 url = "https://github.com/xmake-io/xmake-repo.git"
             },
             version = "v3.4.0"
@@ -143,10 +139,10 @@
         ["zlib#f56260b5"] = {
             repo = {
                 branch = "master",
-                commit = "a8f7a68f42657ca25e9d870d8c34f09b7e7cc77a",
+                commit = "0cdba574b9b51a5e27b3f3324c03452e3dab830c",
                 url = "https://github.com/xmake-io/xmake-repo.git"
             },
-            version = "v1.3.2"
+            version = "v1.4"
         }
     },
     ["macosx|x86_64"] = {
@@ -159,7 +155,7 @@
         ["abseil 20250512.1#f56260b5"] = {
             repo = {
                 branch = "master",
-                commit = "a8f7a68f42657ca25e9d870d8c34f09b7e7cc77a",
+                commit = "0cdba574b9b51a5e27b3f3324c03452e3dab830c",
                 url = "https://github.com/xmake-io/xmake-repo.git"
             },
             version = "20250512.1"
@@ -167,23 +163,21 @@
         ["cmake#f56260b5"] = {
             repo = {
                 branch = "master",
-                commit = "a8f7a68f42657ca25e9d870d8c34f09b7e7cc77a",
+                commit = "0cdba574b9b51a5e27b3f3324c03452e3dab830c",
                 url = "https://github.com/xmake-io/xmake-repo.git"
             },
             version = "4.3.4"
         },
-        ["cpr#f56260b5"] = {
+        ["cpr 1.15.1#f56260b5"] = {
             repo = {
-                branch = "master",
-                commit = "a8f7a68f42657ca25e9d870d8c34f09b7e7cc77a",
-                url = "https://github.com/xmake-io/xmake-repo.git"
+                url = "xmake-packages"
             },
-            version = "1.14.2"
+            version = "1.15.1"
         },
         ["eabase#f56260b5"] = {
             repo = {
                 branch = "master",
-                commit = "a8f7a68f42657ca25e9d870d8c34f09b7e7cc77a",
+                commit = "0cdba574b9b51a5e27b3f3324c03452e3dab830c",
                 url = "https://github.com/xmake-io/xmake-repo.git"
             },
             version = "2.09.12"
@@ -191,7 +185,7 @@
         ["eastl#f56260b5"] = {
             repo = {
                 branch = "master",
-                commit = "a8f7a68f42657ca25e9d870d8c34f09b7e7cc77a",
+                commit = "0cdba574b9b51a5e27b3f3324c03452e3dab830c",
                 url = "https://github.com/xmake-io/xmake-repo.git"
             },
             version = "3.27.01"
@@ -199,7 +193,7 @@
         ["inifile-cpp#f56260b5"] = {
             repo = {
                 branch = "master",
-                commit = "a8f7a68f42657ca25e9d870d8c34f09b7e7cc77a",
+                commit = "0cdba574b9b51a5e27b3f3324c03452e3dab830c",
                 url = "https://github.com/xmake-io/xmake-repo.git"
             },
             version = "2025.02.11"
@@ -208,7 +202,7 @@
             repo = {
                 url = "xmake-packages"
             },
-            version = "8.21.0"
+            version = "8.24.0"
         },
         ["libil2cpp#f56260b5"] = {
             version = "latest"
@@ -222,7 +216,7 @@
         ["ninja#f56260b5"] = {
             repo = {
                 branch = "master",
-                commit = "a8f7a68f42657ca25e9d870d8c34f09b7e7cc77a",
+                commit = "0cdba574b9b51a5e27b3f3324c03452e3dab830c",
                 url = "https://github.com/xmake-io/xmake-repo.git"
             },
             version = "v1.13.2"
@@ -230,45 +224,43 @@
         ["nlohmann_json#f56260b5"] = {
             repo = {
                 branch = "master",
-                commit = "a8f7a68f42657ca25e9d870d8c34f09b7e7cc77a",
+                commit = "0cdba574b9b51a5e27b3f3324c03452e3dab830c",
                 url = "https://github.com/xmake-io/xmake-repo.git"
             },
             version = "v3.12.0"
         },
         ["openssl3#f56260b5"] = {
             repo = {
-                branch = "master",
-                commit = "a8f7a68f42657ca25e9d870d8c34f09b7e7cc77a",
-                url = "https://github.com/xmake-io/xmake-repo.git"
+                url = "xmake-packages"
             },
-            version = "3.6.3"
+            version = "3.5.10"
         },
         ["pkg-config#f56260b5"] = {
             repo = {
                 branch = "master",
-                commit = "a8f7a68f42657ca25e9d870d8c34f09b7e7cc77a",
+                commit = "0cdba574b9b51a5e27b3f3324c03452e3dab830c",
                 url = "https://github.com/xmake-io/xmake-repo.git"
             },
             version = "latest"
         },
-        ["protobuf 35.1#f56260b5"] = {
+        ["protobuf 36.2#f56260b5"] = {
             repo = {
                 url = "xmake-packages"
             },
-            version = "35.1"
+            version = "36.2"
         },
-        ["simdutf#f56260b5"] = {
+        ["simdutf v9.5.0#f56260b5"] = {
             repo = {
                 branch = "master",
-                commit = "a8f7a68f42657ca25e9d870d8c34f09b7e7cc77a",
+                commit = "0cdba574b9b51a5e27b3f3324c03452e3dab830c",
                 url = "https://github.com/xmake-io/xmake-repo.git"
             },
-            version = "v8.2.0"
+            version = "v9.5.0"
         },
         ["spdlog#f56260b5"] = {
             repo = {
                 branch = "master",
-                commit = "a8f7a68f42657ca25e9d870d8c34f09b7e7cc77a",
+                commit = "0cdba574b9b51a5e27b3f3324c03452e3dab830c",
                 url = "https://github.com/xmake-io/xmake-repo.git"
             },
             version = "v1.17.0"
@@ -282,7 +274,7 @@
         ["toml++#f56260b5"] = {
             repo = {
                 branch = "master",
-                commit = "a8f7a68f42657ca25e9d870d8c34f09b7e7cc77a",
+                commit = "0cdba574b9b51a5e27b3f3324c03452e3dab830c",
                 url = "https://github.com/xmake-io/xmake-repo.git"
             },
             version = "v3.4.0"
@@ -290,17 +282,17 @@
         ["zlib#f56260b5"] = {
             repo = {
                 branch = "master",
-                commit = "a8f7a68f42657ca25e9d870d8c34f09b7e7cc77a",
+                commit = "0cdba574b9b51a5e27b3f3324c03452e3dab830c",
                 url = "https://github.com/xmake-io/xmake-repo.git"
             },
-            version = "v1.3.2"
+            version = "v1.4"
         }
     },
     ["windows|x64"] = {
         ["abseil 20250512.1#f56260b5"] = {
             repo = {
                 branch = "master",
-                commit = "a8f7a68f42657ca25e9d870d8c34f09b7e7cc77a",
+                commit = "0cdba574b9b51a5e27b3f3324c03452e3dab830c",
                 url = "https://github.com/xmake-io/xmake-repo.git"
             },
             version = "20250512.1"
@@ -308,23 +300,21 @@
         ["cmake#f56260b5"] = {
             repo = {
                 branch = "master",
-                commit = "a8f7a68f42657ca25e9d870d8c34f09b7e7cc77a",
+                commit = "0cdba574b9b51a5e27b3f3324c03452e3dab830c",
                 url = "https://github.com/xmake-io/xmake-repo.git"
             },
             version = "4.3.4"
         },
-        ["cpr#f56260b5"] = {
+        ["cpr 1.15.1#f56260b5"] = {
             repo = {
-                branch = "master",
-                commit = "a8f7a68f42657ca25e9d870d8c34f09b7e7cc77a",
-                url = "https://github.com/xmake-io/xmake-repo.git"
+                url = "xmake-packages"
             },
-            version = "1.14.2"
+            version = "1.15.1"
         },
         ["eabase#f56260b5"] = {
             repo = {
                 branch = "master",
-                commit = "a8f7a68f42657ca25e9d870d8c34f09b7e7cc77a",
+                commit = "0cdba574b9b51a5e27b3f3324c03452e3dab830c",
                 url = "https://github.com/xmake-io/xmake-repo.git"
             },
             version = "2.09.12"
@@ -332,7 +322,7 @@
         ["eastl#f56260b5"] = {
             repo = {
                 branch = "master",
-                commit = "a8f7a68f42657ca25e9d870d8c34f09b7e7cc77a",
+                commit = "0cdba574b9b51a5e27b3f3324c03452e3dab830c",
                 url = "https://github.com/xmake-io/xmake-repo.git"
             },
             version = "3.27.01"
@@ -341,7 +331,7 @@
             repo = {
                 url = "xmake-packages"
             },
-            version = "8.21.0"
+            version = "8.24.0"
         },
         ["libil2cpp#f56260b5"] = {
             version = "latest"
@@ -349,7 +339,7 @@
         ["ninja#f56260b5"] = {
             repo = {
                 branch = "master",
-                commit = "a8f7a68f42657ca25e9d870d8c34f09b7e7cc77a",
+                commit = "0cdba574b9b51a5e27b3f3324c03452e3dab830c",
                 url = "https://github.com/xmake-io/xmake-repo.git"
             },
             version = "v1.13.2"
@@ -357,29 +347,29 @@
         ["nlohmann_json#f56260b5"] = {
             repo = {
                 branch = "master",
-                commit = "a8f7a68f42657ca25e9d870d8c34f09b7e7cc77a",
+                commit = "0cdba574b9b51a5e27b3f3324c03452e3dab830c",
                 url = "https://github.com/xmake-io/xmake-repo.git"
             },
             version = "v3.12.0"
         },
-        ["protobuf 35.1#f56260b5"] = {
+        ["protobuf 36.2#f56260b5"] = {
             repo = {
                 url = "xmake-packages"
             },
-            version = "35.1"
+            version = "36.2"
         },
-        ["simdutf#f56260b5"] = {
+        ["simdutf v9.5.0#f56260b5"] = {
             repo = {
                 branch = "master",
-                commit = "a8f7a68f42657ca25e9d870d8c34f09b7e7cc77a",
+                commit = "0cdba574b9b51a5e27b3f3324c03452e3dab830c",
                 url = "https://github.com/xmake-io/xmake-repo.git"
             },
-            version = "v8.2.0"
+            version = "v9.5.0"
         },
         ["spdlog#f56260b5"] = {
             repo = {
                 branch = "master",
-                commit = "a8f7a68f42657ca25e9d870d8c34f09b7e7cc77a",
+                commit = "0cdba574b9b51a5e27b3f3324c03452e3dab830c",
                 url = "https://github.com/xmake-io/xmake-repo.git"
             },
             version = "v1.17.0"
@@ -393,7 +383,7 @@
         ["toml++#f56260b5"] = {
             repo = {
                 branch = "master",
-                commit = "a8f7a68f42657ca25e9d870d8c34f09b7e7cc77a",
+                commit = "0cdba574b9b51a5e27b3f3324c03452e3dab830c",
                 url = "https://github.com/xmake-io/xmake-repo.git"
             },
             version = "v3.4.0"
@@ -401,10 +391,10 @@
         ["zlib#f56260b5"] = {
             repo = {
                 branch = "master",
-                commit = "a8f7a68f42657ca25e9d870d8c34f09b7e7cc77a",
+                commit = "0cdba574b9b51a5e27b3f3324c03452e3dab830c",
                 url = "https://github.com/xmake-io/xmake-repo.git"
             },
-            version = "v1.3.2"
+            version = "v1.4"
         }
     }
 }

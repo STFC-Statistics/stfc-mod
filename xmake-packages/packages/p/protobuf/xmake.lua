@@ -6,6 +6,7 @@ add_versions("32.0", "9dfdf08129f025a6c5802613b8ee1395044fecb71d38210ca59ecad283
 add_versions("32.1", "3feeabd077a112b56af52519bc4ece90e28b4583f4fc2549c95d765985e0fd3c")
 add_versions("34.1", "e4e6ff10760cf747a2decd1867741f561b216bd60cc4038c87564713a6da1848")
 add_versions("35.1", "f0b6838e7522a8da96126d487068c959bc624926368f3024ac8fd03abd0a1ac4")
+add_versions("36.2", "3d9642a662d10e68ebae5e53f14dcce5105684212d5078f8e0d47d1ab3ae6b64")
 
 add_configs("zlib", {description = "Enable zlib", default = false, type = "boolean"})
 

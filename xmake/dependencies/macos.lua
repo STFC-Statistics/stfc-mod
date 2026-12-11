@@ -1,6 +1,6 @@
 add_requireconfs("cpr.libcurl", {
     override = true,
-    version = "8.21.0",
+    version = "8.24.0",
     system = false,
     configs = {
         shared = false,
@@ -12,7 +12,7 @@ add_requireconfs("cpr.libcurl", {
 })
 
 add_requireconfs("cpr.libcurl.openssl3", {
-    version = "3.6.3",
+    version = "3.5.10",
     system = false,
     configs = {
         shared = false

@@ -1,6 +1,6 @@
 add_requireconfs("cpr.libcurl", {
     override = true,
-    version = "8.21.0",
+    version = "8.24.0",
     system = false,
     configs = {
         shared = false,

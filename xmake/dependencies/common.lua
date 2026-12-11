@@ -18,13 +18,14 @@ add_requires("eastl")
 add_requires("spdlog")
 add_requires("toml++")
 add_requires("nlohmann_json")
-add_requires("protobuf 35.1")
-add_requires("cpr", {system = false})
+add_requires("protobuf 36.2")
+add_requires("cpr 1.15.1", {system = false})
 add_requires("spud v0.2.0-4")
 add_requires("libil2cpp")
-add_requires("simdutf", {system = false})
+add_requires("simdutf v9.5.0", {system = false})
 
 add_requireconfs("cpr.libcurl.zlib", {
+    version = "v1.4",
     system = false,
     configs = {
         shared = false
