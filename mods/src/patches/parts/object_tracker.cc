@@ -111,6 +111,26 @@ void artifact_details_release_hook(auto original, Il2CppObject* _this)
   original(_this);
 }
 
+void artifact_details_bind_hook(auto original, Il2CppObject* _this)
+{
+  original(_this);
+  if (!_this || !_this->klass)
+    return;
+
+  std::scoped_lock lk{tracked_objects_mutex};
+  remove_from_tracking_all(_this);
+  add_to_tracking_recursive(_this->klass, _this);
+}
+
+void artifact_details_release_hook(auto original, Il2CppObject* _this)
+{
+  if (_this) {
+    std::scoped_lock lk{tracked_objects_mutex};
+    remove_from_tracking_all(_this);
+  }
+  original(_this);
+}
+
 void calc_liveness_hook(auto original, void* state)
 {
   original(state);

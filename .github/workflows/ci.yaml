@@ -38,6 +38,7 @@ jobs:
     permissions:
       actions: read
       contents: read
+      id-token: write
     env:
       STFC_MSVC_SCCACHE: "1"
       WINDOWS_SCCACHE_SCHEMA: "v1"
@@ -240,6 +241,62 @@ jobs:
           }
           Write-Host "Verified DLL provenance: $comments"
 
+      # Azure Artifact Signing signs every Build from a push to main or dev,
+      # which includes each merged PR, in the upstream repository once the owner
+      # configures the AZURE_CODESIGN_* variables. Pull request builds stay
+      # unsigned. Signing before upload means the attestation and release jobs
+      # both consume the signed DLL unchanged.
+      - name: Azure login
+        if: >-
+          github.event_name == 'push' &&
+          github.repository == 'STFC-Mod/mod' &&
+          github.ref_protected &&
+          (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev') &&
+          vars.AZURE_CODESIGN_ACCOUNT != ''
+        uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Sign Windows DLL with Artifact Signing
+        if: >-
+          github.event_name == 'push' &&
+          github.repository == 'STFC-Mod/mod' &&
+          github.ref_protected &&
+          (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev') &&
+          vars.AZURE_CODESIGN_ACCOUNT != ''
+        uses: azure/trusted-signing-action@v2
+        with:
+          endpoint: ${{ vars.AZURE_CODESIGN_ENDPOINT }}
+          signing-account-name: ${{ vars.AZURE_CODESIGN_ACCOUNT }}
+          certificate-profile-name: ${{ vars.AZURE_CODESIGN_PROFILE }}
+          files: ${{ github.workspace }}\version.dll
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+          exclude-environment-credential: true
+          exclude-workload-identity-credential: true
+          exclude-managed-identity-credential: true
+          exclude-shared-token-cache-credential: true
+          exclude-visual-studio-credential: true
+          exclude-visual-studio-code-credential: true
+          exclude-azure-cli-credential: false
+          exclude-azure-powershell-credential: true
+          exclude-azure-developer-cli-credential: true
+          exclude-interactive-browser-credential: true
+      - name: Verify Authenticode signature
+        if: >-
+          github.event_name == 'push' &&
+          github.repository == 'STFC-Mod/mod' &&
+          github.ref_protected &&
+          (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev') &&
+          vars.AZURE_CODESIGN_ACCOUNT != ''
+        shell: pwsh
+        run: |
+          $sig = Get-AuthenticodeSignature "version.dll"
+          if ($sig.Status -ne 'Valid') { throw "Authenticode verification failed: $($sig.Status) ($($sig.StatusMessage))" }
+          Write-Host "Signed by: $($sig.SignerCertificate.Subject)"
+
       - name: Upload
         uses: actions/upload-artifact@v7.0.1
         with:
@@ -281,7 +338,7 @@ jobs:
     needs: build-win
     if: >-
       github.event_name == 'push' &&
-      (github.repository == 'STFC-Mod/mod' || github.repository == 'STFC-Statistics/stfc-mod') &&
+      github.repository == 'STFC-Mod/mod' &&
       github.ref_protected &&
       (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev')
     runs-on: windows-2025-vs2026
@@ -328,62 +385,16 @@ jobs:
           }
           Write-Host "Verified DLL provenance: $comments"
 
-      - name: Azure login
-        if: github.ref == 'refs/heads/main' && vars.AZURE_CODESIGN_ACCOUNT != ''
-        uses: azure/login@v2
-        with:
-          client-id: ${{ secrets.AZURE_CLIENT_ID }}
-          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-
-      - name: Sign Windows DLL
-        if: github.ref == 'refs/heads/main' && vars.AZURE_CODESIGN_ACCOUNT != ''
-        uses: azure/artifact-signing-action@v2
-        with:
-          endpoint: ${{ vars.AZURE_CODESIGN_ENDPOINT }}
-          signing-account-name: ${{ vars.AZURE_CODESIGN_ACCOUNT }}
-          certificate-profile-name: ${{ vars.AZURE_CODESIGN_PROFILE }}
-          files: ${{ github.workspace }}/.artifacts/windows/version.dll
-          description: STFC Community Mod
-          exclude-environment-credential: true
-          exclude-workload-identity-credential: true
-          exclude-managed-identity-credential: true
-          exclude-shared-token-cache-credential: true
-          exclude-visual-studio-credential: true
-          exclude-visual-studio-code-credential: true
-          exclude-azure-cli-credential: false
-          exclude-azure-powershell-credential: true
-          exclude-azure-developer-cli-credential: true
-          exclude-interactive-browser-credential: true
-
-      - name: Verify Windows DLL signature
-        if: github.ref == 'refs/heads/main' && vars.AZURE_CODESIGN_ACCOUNT != ''
-        shell: pwsh
-        run: |
-          $dll = (Resolve-Path -LiteralPath '.artifacts/windows/version.dll').Path
-          $signature = Get-AuthenticodeSignature -FilePath $dll
-          if ($signature.Status -ne 'Valid') {
-            throw "Authenticode verification failed: $($signature.Status) - $($signature.StatusMessage)"
-          }
-          Write-Host "Verified signature: $($signature.SignerCertificate.Subject)"
-
-      - name: Upload signed Windows DLL
-        if: github.ref == 'refs/heads/main' && vars.AZURE_CODESIGN_ACCOUNT != ''
-        uses: actions/upload-artifact@v7.0.1
-        with:
-          name: stfc-community-mod-signed
-          path: .artifacts/windows/version.dll
-          compression-level: 0
-          if-no-files-found: error
-
       - name: Attest Windows DLL
         uses: actions/attest@v4.2.1
         with:
           subject-path: .artifacts/windows/version.dll
 
   build-mac:
-    name: build-mac (${{ matrix.arch }})
+    # SKIP_MACOS_BUILD is an escape hatch for forks that only need the Windows
+    # artifacts. Leave it unset in upstream; releases require the macOS jobs.
     if: vars.SKIP_MACOS_BUILD != 'true'
+    name: build-mac (${{ matrix.arch }})
 
     strategy:
       fail-fast: false
@@ -719,7 +730,6 @@ jobs:
   package-mac:
     name: package-mac
     needs: build-mac
-    if: vars.SKIP_MACOS_BUILD != 'true'
     runs-on: macos-26
 
     steps:

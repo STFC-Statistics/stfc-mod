@@ -8,12 +8,9 @@
 #include <il2cpp-object-internals.h>
 #include <utils/Il2CppHashMap.h>
 
+#include <EASTL/span.h>
 #include <EASTL/unordered_map.h>
 #include <EASTL/vector.h>
-
-#include <spdlog/spdlog.h>
-
-#include <vector>
 
 #if !_WIN32
 #include <syslog.h>
@@ -29,9 +26,13 @@ public:
     this->propInfo = propInfo;
   }
 
-  bool isValidHelper() const
+  bool isValidHelper()
   {
-    return this->cls != nullptr && this->propInfo != nullptr;
+#if DEBUG
+    return true;
+#else
+    return this->cls != nullptr && propInfo != nullptr;
+#endif
   }
 
   template <typename T> void SetRaw(void* _this, T& v)
@@ -94,9 +95,13 @@ public:
     this->fieldInfo = fieldInfo;
   }
 
-  bool isValidHelper() const
+  bool isValidHelper()
   {
-    return this->cls != nullptr && this->fieldInfo != nullptr;
+#if DEBUG
+    return true;
+#else
+    return this->cls != nullptr && fieldInfo != nullptr;
+#endif
   }
 
   FieldInfo* get_info() const
@@ -154,9 +159,13 @@ public:
     return obj;
   }
 
-  bool isValidHelper() const
+  bool isValidHelper()
   {
+#if DEBUG
+    return true;
+#else
     return this->cls != nullptr;
+#endif
   }
 
   template <typename T = void> T* GetMethod(const char* name, int arg_count = -1)
@@ -332,28 +341,11 @@ private:
 
 inline IL2CppClassHelper il2cpp_get_class_helper_impl(const char* assembly, const char* namespacez, const char* name)
 {
-  auto domain = il2cpp_domain_get();
-  if (!domain) {
-    spdlog::warn("il2cpp_get_class_helper: domain not found (looking for {}.{} in '{}')", namespacez, name, assembly);
-    return IL2CppClassHelper{nullptr};
-  }
+  auto domain    = il2cpp_domain_get();
+  auto assemblyT = domain ? il2cpp_domain_assembly_open(domain, assembly) : nullptr;
+  auto image     = assemblyT ? il2cpp_assembly_get_image(assemblyT) : nullptr;
 
-  auto assemblyT = il2cpp_domain_assembly_open(domain, assembly);
-  if (!assemblyT) {
-    spdlog::warn("il2cpp_get_class_helper: assembly '{}' not found (looking for {}.{})", assembly, namespacez, name);
-    return IL2CppClassHelper{nullptr};
-  }
-
-  auto image = il2cpp_assembly_get_image(assemblyT);
-  if (!image) {
-    spdlog::warn("il2cpp_get_class_helper: no image for assembly '{}' (looking for {}.{})", assembly, namespacez, name);
-    return IL2CppClassHelper{nullptr};
-  }
-
-  auto cls = il2cpp_class_from_name(image, namespacez, name);
-  if (!cls) {
-    spdlog::warn("il2cpp_get_class_helper: class '{}.{}' not found in assembly '{}'", namespacez, name, assembly);
-  }
+  auto cls = image ? il2cpp_class_from_name(image, namespacez, name) : nullptr;
 
   return IL2CppClassHelper{cls};
 }
@@ -371,43 +363,18 @@ template <typename T> class ObjectFinder
 public:
   static T* Get()
   {
-    auto cls = T::get_class_helper().get_cls();
-    auto it  = tracked_objects.find(cls);
-    if (it == tracked_objects.end() || it->second.empty()) {
+    auto& objects = tracked_objects[T::get_class_helper().get_cls()];
+    if (objects.empty()) {
+      // TODO: assert?
       return nullptr;
     }
-    return reinterpret_cast<T*>(it->second.back());
+    return reinterpret_cast<T*>(objects.back());
   }
 
-  static std::vector<T*> GetAll()
+  static eastl::span<T*> GetAll()
   {
-    auto             cls = T::get_class_helper().get_cls();
-    std::vector<T*>  result;
-
-    // A reserve can trigger GC, and the liveness hook may remove entries from
-    // tracked_objects while it runs. Re-fetch the iterator after every
-    // potentially allocating reserve so it is never used after invalidation.
-    for (;;) {
-      auto it = tracked_objects.find(cls);
-      if (it == tracked_objects.end()) {
-        return result;
-      }
-      const auto count = it->second.size();
-      if (result.capacity() >= count) {
-        result.clear();
-        result.reserve(count);
-        it = tracked_objects.find(cls);
-        if (it == tracked_objects.end()) {
-          return result;
-        }
-        result.clear();
-        for (auto object : it->second) {
-          result.emplace_back(reinterpret_cast<T*>(object));
-        }
-        return result;
-      }
-      result.reserve(count);
-    }
+    auto& objects = tracked_objects[T::get_class_helper().get_cls()];
+    return {reinterpret_cast<T**>(objects.data()), reinterpret_cast<T**>(objects.data()) + objects.size()};
   }
 };
 
