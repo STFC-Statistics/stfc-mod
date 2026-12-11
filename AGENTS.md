@@ -121,3 +121,33 @@ static auto method = class_helper.GetMethodInfo("MethodName");
 
 - `main` — stable releases
 - `dev` — active development (PR target)
+
+## CDB community builds (signed, custom loading screen)
+
+When the user provides a new loading screen image and asks for a new cdb build, produce a signed zip exactly like the previous `cdb-community-mod-<version>.zip` artifacts in `build/windows/x64/release/`. Build in the main checkout (`C:\Users\Danny\Desktop\dev\stfc-mod`), no separate worktree needed.
+
+### Steps
+
+1. **Embed the image**: overwrite `assets/loadingscreen.png` with the new image, then **delete `mods/src/patches/parts/embedded_loading_image.h`**. This deletion is mandatory — the xmake `before_build` embed step skips regeneration when the header's mtime is newer than the png's, and the repo tracks a stale committed header, so skipping this silently ships the old image.
+
+2. **Build** — you MUST pass `-p windows`. Without it xmake autodetects the mingw platform (Git's mingw64 install shadows MSVC detection) and fails with `cannot get program for cc/cxx`:
+   ```
+   xmake f -p windows -m release -y
+   xmake -y
+   ```
+   The repo pins xmake 3.1.1. A portable copy lives at `C:\Users\Danny\AppData\Local\Temp\xmake311\xmake311extracted\xmake\xmake.exe` — but it is in Temp and may be cleaned up; re-download the xmake 3.1.1 win64 zip from GitHub if missing. Output: `build/windows/x64/release/stfc-community-mod.dll`.
+
+3. **Verify embedding** before signing: search the DLL bytes for a chunk of the new png (e.g. bytes 5000-5100). If absent, the header was stale — go back to step 1.
+
+4. **Sign** with Azure Artifact Signing (same public-trust signature as CI):
+   - Copy the DLL to `version.dll`
+   - Signing assets are in `.localassets/signing/`: `tsclient/bin/x64/` holds the trusted-signing client (dlib + dependencies), `metadata.json` holds endpoint/account/profile plus `ExcludeCredentialTypes` so auth falls through to the Azure CLI login (already signed in on this machine with the signer role)
+   - Run signtool from the directory containing the dlib (it resolves dependencies relative to it):
+     ```
+     "C:\Program Files (x86)\Windows Kits\10\bin\10.0.22621.0\x64\signtool.exe" sign /fd SHA256 /tr http://timestamp.acs.microsoft.com /td SHA256 /dlib Azure.CodeSigning.Dlib.dll /dmdf metadata.json <path>\version.dll
+     ```
+   - If the nuget client is ever missing, re-extract `bin/x64/*` flat (all DLLs in one directory) from `Microsoft.Trusted.Signing.Client` — a recent stable version, not the newest.
+
+5. **Verify the signature**: `signtool verify /pa version.dll` must succeed.
+
+6. **Package**: zip containing only `version.dll`, named `cdb-community-mod-<VERSION_MAJOR>.<VERSION_MINOR>.<VERSION_REVISION>.<VERSION_PATCH>.zip` (from `mods/src/version.h`), placed in `build/windows/x64/release/` alongside the previous versions.
