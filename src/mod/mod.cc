@@ -110,6 +110,8 @@ constexpr const Feature* kFeatures[] = {
     &kObjectTracker,
     // action_queue.cc
     &kActionQueueRecovery,
+    // hostile_queue.cc
+    &kHostileQueueSelection,
     &kThinQueueProtection,
     &kQueueAddressGuard,
     // alliance_store.cc

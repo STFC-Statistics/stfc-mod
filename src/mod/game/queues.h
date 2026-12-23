@@ -66,6 +66,17 @@ struct ActionQueueManager : MonoSingleton<ActionQueueManager> {
   { return Call<"IsQueueFull", bool>(playerData); }
   bool IsQueueUnlocked()
   { return Call<"IsQueueUnlocked", bool>(); }
+  // The account-wide queue capacity from the Kir'Shara research; not per-ship.
+  int32_t GetMaxQueueable()
+  { return Call<"GetMaxQueueable", int32_t>(); }
+  int32_t GetActionQueueCount(FleetPlayerData* playerData)
+  { return Call<"GetActionQueueCount", int32_t>(playerData); }
+  // Prime.ActionQueue.ActionQueueManager.ActionQueueState: 0 Locked, 1 CannotAddToQueue, 2 CanAddToQueue. The
+  // reason out parameter is an ActionNotAllowedReason.
+  int32_t GetActionQueueState(FleetPlayerData* playerData, int32_t& reason)
+  { return Call<"GetActionQueueState", int32_t(FleetPlayerData*, int32_t&)>(playerData, reason); }
+  void AddActionToQueue(int64_t targetId)
+  { Call<"AddActionToQueue", void(int64_t)>(targetId); }
   EngageResult TryPlanPathAndEngageTarget(FleetPlayerData* fleet, ActionQueueInstance* queue)
   { return Call<"TryPlanPathAndEngageTarget", EngageResult(FleetPlayerData*, ActionQueueInstance*)>(fleet, queue); }
   // Removes the target fleet from every queue that holds it, as the game does when a target goes away.

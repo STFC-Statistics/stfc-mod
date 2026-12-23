@@ -140,6 +140,9 @@ struct NavigationFleetWidget : Widget<FleetDeployedData> {
 struct POI : il2cpp::Object {
   using Class = il2cpp::Class<"Assembly-CSharp", "Digit.Prime.Navigation", "POI">;
 
+  // The client enum catalog's InteractableType; fleets are 5.
+  int32_t InteractableType()
+  { return Get<"InteractableType", int32_t>(); }
   int64_t ID()
   { return Get<"ID", int64_t>(); }
   NodeAddress* Address()

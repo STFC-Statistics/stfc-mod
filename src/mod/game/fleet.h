@@ -8,6 +8,7 @@
 #include "server.h"
 #include "ui.h"
 
+#include <il2cpp/enumerable.h>
 #include <il2cpp/il2cpp.h>
 #include <unity/tracker.h>
 
@@ -85,6 +86,15 @@ struct FleetDeployedData : il2cpp::Object {
   { return Get<"CurrentlyBattling", bool>(); }
   bool IsPlanningRecallCourse()
   { return Get<"IsPlanningRecallCourse", bool>(); }
+  int64_t HullId()
+  { return Get<"HullId", int64_t>(); }
+  unity::Vector3 SystemPosition()
+  { return Get<"SystemPosition", unity::Vector3>(); }
+  // Already a target in some fleet's action queue.
+  bool IsInActionQueue()
+  { return Get<"IsInActionQueue", bool>(); }
+  bool BlockFromQueue()
+  { return Get<"BlockFromQueue", bool>(); }
   NodeAddress* address()
   { return Field<"_address", NodeAddress*>(); }
   // The fleet's ship ids.
@@ -569,6 +579,12 @@ struct FleetsManager : MonoSingleton<FleetsManager> {
 
 struct DeploymentManager : MonoSingleton<DeploymentManager> {
   using Class = il2cpp::Class<"Assembly-CSharp", "", "DeploymentManager">;
+
+  FleetDeployedData* GetDeployedFleet(int64_t id)
+  { return Call<"GetDeployedFleet", FleetDeployedData*(int64_t)>(id); }
+  // DeployedFleetScope: 0 LocalPlayer, 1 NonLocalPlayer, 2 All.
+  il2cpp::Enumerable* GetDeployedFleets(int32_t scope)
+  { return Call<"GetDeployedFleets", il2cpp::Enumerable*(int32_t)>(scope); }
 
   bool HasInstantWarpAbility(FleetPlayerData* selectedFleet)
   { return Call<"HasInstantWarpAbility", bool>(selectedFleet); }

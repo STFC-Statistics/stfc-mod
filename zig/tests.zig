@@ -42,6 +42,13 @@ pub fn add(build_ctx: *const Ctx, libs: Libs) void {
     {
         const module = ctx.createModule(true);
         module.addIncludePath(b.path("src/mod"));
+        module.addCSourceFile(.{ .file = b.path("tests/hostile_queue.cc"), .flags = flags });
+        addFixture(ctx, build_tests, test_mod, "hostile-queue-tests", module);
+    }
+
+    {
+        const module = ctx.createModule(true);
+        module.addIncludePath(b.path("src/mod"));
         module.addCSourceFile(.{ .file = b.path("tests/zoom_entry.cc"), .flags = flags });
         addFixture(ctx, build_tests, test_mod, "zoom-entry-tests", module);
     }

@@ -175,6 +175,7 @@ public:
   // BepInEx plugin) hooks the same methods, or a game update breaks it. Read once: hooks install at startup.
   struct Patches {
     bool actionqueuerecoveryhooks   = true;
+    bool hostilequeueselectionhooks = true;
     bool alliancegamesstorehooks    = true;
     bool artifactexchangehooks      = true;
     bool artifactsearchhooks        = true;
@@ -243,6 +244,7 @@ public:
     bool primary_protects_queue          = false;
     bool kirshara_fixes                  = true;
     bool queue_enabled                   = true;
+    bool hostile_queue_t_click           = true;
     bool hotkeys_enabled                 = true;
     bool hotkeys_extended                = true;
     bool use_scopely_hotkeys             = false;
