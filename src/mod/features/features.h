@@ -81,6 +81,7 @@ extern const Feature kInteriorZoom;
 
 // cargo.cc. The instant counter is Windows only.
 extern const Feature kCargoFormat;
+extern const Feature kTournamentProgressFormat;
 #if _WIN32
 extern const Feature kInstantCargo;
 #endif

@@ -113,6 +113,18 @@ struct TextLocalizer : il2cpp::Object {
   // The backing field, not the SignificantDecimals property.
   void SetSignificantDecimals(int32_t value)
   { SetField<"m_significantDecimals">(value); }
+  // The backing fields behind the label's number formatting. Localize() reads them when it renders numeric
+  // parameters: thousands separators, culture-specific grouping, decimal truncation and abbreviation (1.2M).
+  void SetForceCommas(bool value)
+  { SetField<"m_forceCommas">(value); }
+  void SetUseCultureVariant(bool value)
+  { SetField<"m_useCultureVariant">(value); }
+  void SetTruncateDecimals(bool value)
+  { SetField<"m_truncateDecimals">(value); }
+  void SetAbbreviateNumbers(bool value)
+  { SetField<"m_abbreviateNumbers">(value); }
+  void SetForceLocalizeParams(bool value)
+  { Set<"ForceLocalizeParams">(value); }
   bool textOverride()
   { return Field<"_textOverride", bool>(); }
   // Declared on GraphicLocalizer<,>: the rendered graphic, resolved lazily even on inactive labels.
@@ -151,6 +163,23 @@ struct LocaleTextContext : il2cpp::Object {
   // Fills the {N} slots of the localized text, e.g. "+{0}% Damage".
   void SetTextParameters(il2cpp::Array<Il2CppObject*>* parameters)
   { Set<"TextParameters">(parameters); }
+
+  // Number formatting the context carries onto the localizer. SetContext only copies these when
+  // OverrideNumberSettings is set; otherwise it restores the localizer's defaults.
+  void SetOverrideNumberSettings(bool value)
+  { Set<"OverrideNumberSettings">(value); }
+  void SetUseCultureVariant(bool value)
+  { Set<"UseCultureVariant">(value); }
+  void SetForceLocalizeParams(bool value)
+  { Set<"ForceLocalizeParams">(value); }
+  void SetTruncateDecimals(bool value)
+  { Set<"TruncateDecimals">(value); }
+  void SetAbbreviateNumbers(bool value)
+  { Set<"AbbreviateNumbers">(value); }
+  void SetSignificantDecimals(int32_t value)
+  { Set<"SignificantDecimals">(value); }
+  void EnableForceCommasOverride(bool force_commas, bool enable)
+  { Call<"EnableForceCommasOverride">(force_commas, enable); }
 
   // A context for `identifier`. Text with no entry in the game's locale shows as the identifier itself.
   static LocaleTextContext* New(std::string_view identifier, std::string_view category = {})
@@ -691,6 +720,35 @@ struct LegacyComparableProgressBar : il2cpp::Object {
   { return Field<"_snapToValue", bool>(); }
   void SetSnapToValue(bool value)
   { SetField<"_snapToValue">(value); }
+};
+
+// Digit.Prime.UI.SimpleProgressBarWidget: the plain progress bar; its dynamic value label is a TextLocalizer.
+struct SimpleProgressBarWidget : il2cpp::Object {
+  using Class = il2cpp::Class<"Assembly-CSharp", "Digit.Prime.UI", "SimpleProgressBarWidget">;
+
+  TextLocalizer* CurrentDynamicValue()
+  { return Field<"_currentDynamicValue", TextLocalizer*>(); }
+};
+
+// Digit.Client.UI.LegacyProgressBar: the older bar, which renders value, percent and X-of-Y through one
+// localizer each.
+struct LegacyProgressBar : il2cpp::Object {
+  using Class = il2cpp::Class<"Assembly-CSharp", "Digit.Client.UI", "LegacyProgressBar">;
+
+  TextLocalizer* CurrentDynamicValue()
+  { return Field<"_currentDynamicValue", TextLocalizer*>(); }
+  TextLocalizer* CurrentValue()
+  { return Field<"_currentValue", TextLocalizer*>(); }
+  TextLocalizer* CurrentValueXofY()
+  { return Field<"_currentValue_X_of_Y", TextLocalizer*>(); }
+  TextLocalizer* CompoundValue()
+  { return Field<"_compoundValue", TextLocalizer*>(); }
+  TextLocalizer* PercentValue()
+  { return Field<"_percentValue", TextLocalizer*>(); }
+  TextLocalizer* MinValue()
+  { return Field<"_minValue", TextLocalizer*>(); }
+  TextLocalizer* MaxValue()
+  { return Field<"_maxValue", TextLocalizer*>(); }
 };
 
 // Digit.Client.UI.MessageUtility: static helpers that open the game's message popups. Only hooked.

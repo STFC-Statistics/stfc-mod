@@ -797,6 +797,7 @@ void Config::Read(const toml::table& file, toml::table& effective, bool log_valu
       {"battlelogsearchhooks", &Patches::battlelogsearchhooks},
       {"bufffixhooks", &Patches::bufffixhooks},
       {"cargoformathooks", &Patches::cargoformathooks},
+      {"tournamentprogressformathooks", &Patches::tournamentprogressformathooks},
       {"opcindicatorhooks", &Patches::opcindicatorhooks},
       {"chatpatches", &Patches::chatpatches},
       {"chattitledisplayhooks", &Patches::chattitledisplayhooks},
@@ -1031,6 +1032,9 @@ void Config::Read(const toml::table& file, toml::table& effective, bool log_valu
   r.Read("ui", "show_armada_cargo", u.show_armada_cargo);
   r.Read("ui", "instant_cargo_counter", u.instant_cargo_counter);
   r.Read("ui", "cargo_significant_decimals", u.cargo_significant_decimals);
+  r.Read("ui", "tournament_progress_use_locale", u.tournament_progress_use_locale);
+  r.Read("ui", "tournament_progress_decimals", u.tournament_progress_decimals);
+  r.Read("ui", "tournament_progress_abbreviate", u.tournament_progress_abbreviate);
   r.Read("ui", "always_skip_reveal_sequence", u.always_skip_reveal_sequence);
   r.ReadRenamed("ui", "disable_exchange_all", "hide_artifact_exchange_all", u.disable_exchange_all);
   r.Choose("ui", "hud_q_trials", u.hud_q_trials, kHudVisibility);

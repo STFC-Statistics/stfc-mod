@@ -130,6 +130,8 @@ constexpr const Feature* kFeatures[] = {
 #if _WIN32
     &kInstantCargo,
 #endif
+    // tournament_format.cc
+    &kTournamentProgressFormat,
     // chat.cc
     &kChat,
     &kChatTitles,

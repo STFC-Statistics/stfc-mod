@@ -229,6 +229,7 @@ public:
     bool testpatches                = true;
     bool thinqueueprotectionhooks   = true;
     bool toastbannerhooks           = true;
+    bool tournamentprogressformathooks = true;
     bool transitionscreenhooks      = true;
     bool uiscalehooks               = true;
     bool zoomhooks                  = true;
@@ -416,6 +417,12 @@ public:
     bool instant_cargo_counter      = true;
     // Decimal places in abbreviated cargo values such as 1.25M.
     int cargo_significant_decimals = 2;
+    // Tournament and Alliance Games progress numbers use thousands separators; culture-specific grouping when set.
+    bool tournament_progress_use_locale = true;
+    // Decimal places tournament progress truncates to; -1 keeps the game's own precision.
+    int tournament_progress_decimals = -1;
+    // Abbreviate tournament progress values (1.2M) instead of showing them in full.
+    bool tournament_progress_abbreviate = false;
 
     bool always_skip_reveal_sequence = true;
     // Hides the artifact shards popup's Exchange All button; single exchanges stay. Takes effect on the next popup.

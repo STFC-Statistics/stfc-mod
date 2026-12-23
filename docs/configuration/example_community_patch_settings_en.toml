@@ -337,6 +337,8 @@ bufffixhooks = true
 # Enable the Can build filter in ship construction.
 canbuildfilterhooks = true
 cargoformathooks = true
+# Enable the tournament progress number formatting hooks.
+tournamentprogressformathooks = true
 # Enable the hooks for own-fleet OPC highlighting and mining estimates.
 opcindicatorhooks = true
 chatpatches = true
@@ -994,6 +996,15 @@ forbidden_tech_ship_name = true
 
 # Format abbreviated cargo values using Cargo Significant Decimals
 format_cargo_values = true
+
+# Format tournament and Alliance Games progress numbers with thousands separators, using culture-specific grouping
+tournament_progress_use_locale = true
+
+# Decimal places tournament progress values truncate to; -1 keeps the game's own precision
+tournament_progress_decimals = -1
+
+# Abbreviate tournament progress values (1.2M) instead of showing them in full
+tournament_progress_abbreviate = false
 
 # Show player ships' below-decks officers on scans, battle reports and the ship screen, where clicking them opens Assign Officers,
 # plus Forbidden Tech and Chaos Tech for both sides in battle reports.
