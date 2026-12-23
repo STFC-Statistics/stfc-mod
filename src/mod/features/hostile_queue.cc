@@ -102,21 +102,20 @@ void StartHostileBatch(int64_t target_id)
   auto* deployment = DeploymentManager::Existing();
   if (!player || player->Id() <= 0 || !queue || !deployment)
     return;
-  int32_t reason = 0;
-  if (queue->GetActionQueueState(player, reason) != 2) {
-    spdlog::info("[HostileQueueSelection] Cannot queue on ship {}: not in a queueable state (reason {})",
-                 player->Id(), reason);
+  // Validated with the methods the native queue button itself uses. The manager's GetActionQueueState looks
+  // convenient, but nothing in the client calls it and its rules have drifted from the queue's real ones.
+  if (!queue->IsQueueUnlocked()) {
+    spdlog::info("[HostileQueueSelection] Cannot queue on ship {}: action queue locked or disabled", player->Id());
+    return;
+  }
+  if (queue->IsQueueFull(player)) {
+    spdlog::info("[HostileQueueSelection] Cannot queue on ship {}: queue full", player->Id());
     return;
   }
   const auto capacity = queue->GetMaxQueueable();
   const auto count    = queue->GetActionQueueCount(player);
-  if (capacity <= 0 || count < 0)
+  if (capacity <= 0 || count < 0 || count >= capacity)
     return;
-  if (count >= capacity) {
-    spdlog::info("[HostileQueueSelection] Cannot queue on ship {}: queue full ({}/{})", player->Id(), count,
-                 capacity);
-    return;
-  }
   const auto clicked = HostileSnapshot(deployment->GetDeployedFleet(target_id));
   auto*      own     = deployment->GetDeployedFleet(player->Id());
   if (!hostile_queue::Eligible(clicked) || !own || !HostileSameAddress(own->address(), clicked))
@@ -167,10 +166,9 @@ void ProcessHostileBatch()
   }
   if (tick == hostile_queue::BatchTick::kWaiting)
     return;
-  auto*   queue      = ActionQueueManager::Existing();
-  auto*   deployment = DeploymentManager::Existing();
-  int32_t reason     = 0;
-  if (!queue || !deployment || queue->GetActionQueueState(player, reason) != 2 || queue->IsQueueFull(player)) {
+  auto* queue      = ActionQueueManager::Existing();
+  auto* deployment = DeploymentManager::Existing();
+  if (!queue || !deployment || !queue->IsQueueUnlocked() || queue->IsQueueFull(player)) {
     CancelHostileBatch("native queue unavailable or full");
     return;
   }
