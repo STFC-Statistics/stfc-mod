@@ -1,15 +1,17 @@
-// [control].hostile_queue_t_click: one finite, paced native action queue from Ctrl-T + left click.
+// [control].hostile_queue_t_click: one finite, paced native action queue from Ctrl-H on a target card.
 //
-// Clicking a hostile in system view while holding Ctrl-T queues it and the matching hostiles nearest it - same
-// hull, level, system and instance - on the selected ship's native action queue, one addition every 750 ms, up
-// to what the queue can still hold. The batch is finite: it never refills and never searches for replacements.
+// Pressing Ctrl-H in system view with a hostile's card open queues it and the matching hostiles nearest it -
+// same hull, level, system and instance - on the selected ship's native action queue, one addition every
+// 750 ms, up to what the queue can still hold. The batch is finite: it never refills and never searches for
+// replacements.
 //
-// The game's own tap processing does the hit-testing, drag rejection and UI rejection, so the gesture is the
-// ordinary click with the chord held; the OnPOIClick hook only reads what the click selected. Capacity, count
-// and validity come straight from the ActionQueueManager - QueueableActionCountContext, which the combat
-// preview binds, is a UI facade over those same calls - so neither the preview nor the screen the player is
-// looking at takes part in the batch. Escape in system view, losing the selection, the ship leaving the system
-// or a target going invalid ends the batch; whatever was already added stays queued.
+// The gesture is a key press only, never a click: the primary action is bound to the mouse, so a chorded
+// click would attack the target directly, and a direct engagement clears the queue natively. The target is
+// the one the open card shows, resolved the way the queue button resolves it. Capacity, count and validity
+// come straight from the ActionQueueManager - the combat preview's count context is a UI facade over those
+// same calls - so neither the preview lifecycle nor the screen the player is looking at takes part in the
+// batch. Escape in system view, losing the selection, the ship leaving the system or a target going invalid
+// ends the batch; whatever was already added stays queued.
 
 #include "config.h"
 #include "features/features.h"
@@ -19,10 +21,12 @@
 #include "game/fleet.h"
 #include "game/navigation.h"
 #include "game/queues.h"
+#include "game/viewers.h"
 
 #include <il2cpp/hook.h>
 #include <spdlog/spdlog.h>
 #include <unity/input.h>
+#include <unity/tracker.h>
 
 #include <chrono>
 #include <vector>
@@ -30,6 +34,7 @@
 namespace
 {
 hostile_queue::PacedBatch hostile_batch;
+bool                      hostile_chord_held = false;
 
 int64_t HostileMilliseconds()
 {
@@ -46,7 +51,10 @@ void CancelHostileBatch(const char* reason)
 }
 
 void ResetHostileQueueSelection()
-{ hostile_batch.Cancel(); }
+{
+  hostile_batch.Cancel();
+  hostile_chord_held = false;
+}
 
 bool HostileSameAddress(NodeAddress* address, const hostile_queue::Target& seed)
 {
@@ -204,47 +212,64 @@ void ProcessHostileBatch()
     spdlog::info("[HostileQueueSelection] Finite batch complete; no refill");
 }
 
-void NavigationManager_OnPOIClick_Hook(auto original, NavigationManager* _this, POI* poi)
-{
-  original(_this, poi);
-  if (!Config::Get().control.hostile_queue_t_click || !poi)
-    return;
-  // Fleet POIs are interactable type 5 in the client's catalog.
-  if (poi->InteractableType() != 5)
-    return;
-  const auto id = poi->ID();
-  if (id <= 0)
-    return;
-  unity::Key::Poll();
-  const bool chord = unity::Key::Pressed(unity::KeyCode::T)
-                     && (unity::Key::Pressed(unity::KeyCode::LeftControl)
-                         || unity::Key::Pressed(unity::KeyCode::RightControl));
-  if (!chord || unity::Key::IsInputFocused())
-    return;
-  // An in-flight batch belongs to an earlier click; only a completed new gesture replaces it.
-  CancelHostileBatch("new Ctrl-T-click request");
-  StartHostileBatch(id);
-}
-
 void ActionQueueManager_ClearQueue_HostileHook(auto original, ActionQueueManager* _this, FleetPlayerData* player)
 {
-  CancelHostileBatch("native queue cleared");
+  // The game clears queues from its own housekeeping - fleet state events, engagement handoffs - not only when
+  // the player asks it to. A clear that empties nothing is always housekeeping: nothing the batch added is
+  // gone, so the batch survives it. A clear with items in it ends the batch, deliberate or not, since the two
+  // cannot be told apart here.
+  const auto count = player && hostile_batch.Active() && _this ? _this->GetActionQueueCount(player) : 0;
+  if (count > 0)
+    CancelHostileBatch("native queue cleared");
+  else if (hostile_batch.Active())
+    spdlog::debug("[HostileQueueSelection] Ignoring housekeeping clear of an empty queue");
   original(_this, player);
+}
+
+// The hostile the open pre-scan card shows, resolved like the queue button resolves it. Fleet POIs are
+// interactable type 5 in the client's catalog.
+void TriggerHostileBatch()
+{
+  for (auto* viewer : unity::Instances<PreScanTargetWidget>()) {
+    if (!viewer->isActiveAndEnabled())
+      continue;
+    auto* context = viewer->Context();
+    auto* poi     = context ? context->Poi() : nullptr;
+    if (!poi || poi->InteractableType() != 5)
+      continue;
+    const auto id = poi->ID();
+    if (id <= 0)
+      continue;
+    // An in-flight batch belongs to an earlier request; only a completed new gesture replaces it.
+    CancelHostileBatch("new Ctrl-H request");
+    StartHostileBatch(id);
+    return;
+  }
+  spdlog::info("[HostileQueueSelection] No hostile target card open; nothing to queue");
 }
 
 void HostileQueueFrame()
 {
   if (!Config::Get().control.hostile_queue_t_click) {
     CancelHostileBatch("feature disabled");
+    hostile_chord_held = false;
     return;
   }
+  const bool chord = unity::Key::Pressed(unity::KeyCode::H)
+                     && (unity::Key::Pressed(unity::KeyCode::LeftControl)
+                         || unity::Key::Pressed(unity::KeyCode::RightControl));
+  const bool pressed    = chord && !hostile_chord_held;
+  hostile_chord_held    = chord;
+  const bool in_system  = Hub::CurrentSection() == SectionID::Navigation_System;
   // Escape is the stop gesture, but only in system view, where the feature acts; everywhere else the batch
   // finishes on its own, since nothing about the additions depends on the screen the player is looking at.
-  if (Hub::CurrentSection() == SectionID::Navigation_System && unity::Key::Pressed(unity::KeyCode::Escape)) {
+  if (in_system && unity::Key::Pressed(unity::KeyCode::Escape)) {
     CancelHostileBatch("Escape");
     return;
   }
   ProcessHostileBatch();
+  if (pressed && in_system && !unity::Key::IsInputFocused())
+    TriggerHostileBatch();
 }
 
 bool InstallHostileQueueSelection()
@@ -257,7 +282,6 @@ bool InstallHostileQueueSelection()
     return false;
   }
   il2cpp::HookSet hooks("HostileQueueSelection");
-  IL2CPP_STAGE(hooks, NavigationManager::Class::Method<void(POI*)>("OnPOIClick"), NavigationManager_OnPOIClick_Hook);
   IL2CPP_STAGE(hooks, ActionQueueManager::Class::Method<void(FleetPlayerData*)>("ClearQueue"),
                ActionQueueManager_ClearQueue_HostileHook);
   return hooks.Commit();

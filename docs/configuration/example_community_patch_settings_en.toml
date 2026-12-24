@@ -131,8 +131,8 @@ hotkeys_extended = true
 # If you have the Kir'Shara artifact, should the queue be enabled by default?
 queue_enabled = true
 
-# Ctrl-T + left click a hostile in system view queues it and the matching hostiles nearest it
-# (same hull, level and system) on the selected ship's action queue, one addition every 750 ms.
+# Ctrl-H with a hostile's target card open in system view queues it and the matching hostiles nearest
+# it (same hull, level and system) on the selected ship's action queue, one addition every 750 ms.
 hostile_queue_t_click = true
 
 # If you prefer to use Scopely's hotkeys set this to true
