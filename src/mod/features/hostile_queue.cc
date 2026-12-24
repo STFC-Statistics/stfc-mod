@@ -1,9 +1,9 @@
 // [control].hostile_queue_t_click: one finite, paced native action queue from Ctrl-H on a target card.
 //
 // Pressing Ctrl-H in system view with a hostile's card open queues it and the matching hostiles nearest it -
-// same hull, level, system and instance - on the selected ship's native action queue, one addition every
-// 750 ms, up to what the queue can still hold. The batch is finite: it never refills and never searches for
-// replacements.
+// same system and instance, with hull and level matching set in the in-game Mod Settings - on the selected
+// ship's native action queue, one addition per randomized 550-950 ms interval, up to what the queue can still
+// hold. The batch is finite: it never refills and never searches for replacements.
 //
 // The gesture is a key press only, never a click: the primary action is bound to the mouse, so a chorded
 // click would attack the target directly, and a direct engagement clears the queue natively. The target is
@@ -155,9 +155,11 @@ void StartHostileBatch(int64_t target_id)
   const auto& control = Config::Get().control;
   auto        ids     = hostile_queue::Select(clicked, candidates, capacity, count, control.hostile_queue_match_hull,
                                               control.hostile_queue_match_level);
+  // A nonzero seed randomizes every interval: human-paced irregular additions instead of a metronome.
+  hostile_batch.jitter_state = static_cast<uint32_t>(HostileMilliseconds()) * 2654435761u | 1u;
   if (hostile_batch.Start(player->Id(), clicked, std::move(ids), capacity, count, HostileMilliseconds()))
-    spdlog::info("[HostileQueueSelection] Scheduled {} targets for ship {} (queue {}/{}, interval {} ms)",
-                 hostile_batch.ids.size(), player->Id(), count, capacity, hostile_queue::PacedBatch::IntervalMs);
+    spdlog::info("[HostileQueueSelection] Scheduled {} targets for ship {} (queue {}/{})", hostile_batch.ids.size(),
+                 player->Id(), count, capacity);
 }
 
 void ProcessHostileBatch()
@@ -190,8 +192,12 @@ void ProcessHostileBatch()
   }
   const auto id   = hostile_batch.Next();
   const auto live = HostileSnapshot(deployment->GetDeployedFleet(id));
-  if (!hostile_queue::Eligible(live) || live.hull != seed.hull || live.level != seed.level || live.galaxy != seed.galaxy
-      || live.system != seed.system || live.instance != seed.instance) {
+  // The same matching the selection used, since a loosened batch legitimately holds other hulls and levels.
+  const auto& control  = Config::Get().control;
+  const bool  matching = (!control.hostile_queue_match_hull || live.hull == seed.hull)
+                        && hostile_queue::LevelMatches(live.level, seed.level, control.hostile_queue_match_level);
+  if (!hostile_queue::Eligible(live) || !matching || live.galaxy != seed.galaxy || live.system != seed.system
+      || live.instance != seed.instance) {
     CancelHostileBatch("next target no longer valid; no replacement search");
     return;
   }

@@ -74,7 +74,7 @@ int main()
     batch.Tick(12000);
     batch.Tick(13000);
     batch.Tick(14000);
-    Check(batch.Tick(14750) == BatchTick::kExpired, "uncompleted batch has a finite deadline");
+    Check(batch.Tick(14950) == BatchTick::kExpired, "uncompleted batch has a finite deadline");
     Check(Select(clicked, {far, near, middle}, 3, 0) == std::vector<int64_t>{clicked.id, near.id, middle.id},
           "clicked first, nearest next, full-width IDs");
     Check(Select(clicked, {far, near, middle}, 3, 2) == std::vector<int64_t>{clicked.id}, "existing queue preserved");
@@ -110,18 +110,55 @@ int main()
     other   = near;
     other.x = -1;
     Check(Select(clicked, {other, near}, 5, 0)[1] == near.id, "stable distance ties");
-    // Loosened matching: level and hull constraints lift independently, system constraints never do.
+    // Loosened matching: level modes and hull constraints lift independently, system constraints never do.
     auto lower = near;
     lower.level--;
+    auto higher = near;
+    higher.level += 2;
     Check(Select(clicked, {lower}, 5, 0).size() == 1, "strict level mismatch");
-    Check(Select(clicked, {lower}, 5, 0, true, false).size() == 2, "loose level matches");
-    Check(Select(clicked, {lower}, 5, 0, true, false)[1] == lower.id, "loose level picks the mismatch");
+    Check(Select(clicked, {lower}, 5, 0, true, LevelMatch::kAny).size() == 2, "any level matches");
+    Check(Select(clicked, {lower}, 5, 0, true, LevelMatch::kAny)[1] == lower.id, "any level picks the mismatch");
+    Check(Select(clicked, {lower}, 5, 0, true, LevelMatch::kUpTo).size() == 2, "up-to matches lower levels");
+    Check(Select(clicked, {higher}, 5, 0, true, LevelMatch::kUpTo).size() == 1, "up-to refuses higher levels");
+    Check(Select(clicked, {higher}, 5, 0, true, LevelMatch::kAny).size() == 2, "any matches higher levels");
+    Check(Select(clicked, {higher}, 5, 0, true, LevelMatch::kExact).size() == 1, "exact refuses higher levels");
     auto alien = near;
     alien.hull += 7;
-    Check(Select(clicked, {alien}, 5, 0, false, true).size() == 2, "loose hull matches");
+    Check(Select(clicked, {alien}, 5, 0, false, LevelMatch::kExact).size() == 2, "loose hull matches");
     Check(Select(clicked, {alien}, 5, 0).size() == 1, "strict hull mismatch");
     alien.system++;
-    Check(Select(clicked, {alien}, 5, 0, false, false).size() == 1, "system never loosens");
+    Check(Select(clicked, {alien}, 5, 0, false, LevelMatch::kAny).size() == 1, "system never loosens");
+    // Seeded pacing: intervals vary within 550-950 ms; unseeded stays exact for determinism.
+    {
+      PacedBatch jittered;
+      jittered.jitter_state = 12345u;
+      Check(jittered.Start(20, clicked, {clicked.id, near.id, far.id}, 3, 0, 1000), "jittered batch starts");
+      int64_t now       = 1000;
+      bool    varied    = false;
+      int64_t lastReady = 0;
+      for (int added = 0; added < 3; ++added) {
+        // Find the next ready time within the jittered window.
+        int64_t readyAt = 0;
+        for (int64_t probe = now; probe <= now + 2000; ++probe) {
+          if (jittered.Tick(probe) == BatchTick::kReady) {
+            readyAt = probe;
+            break;
+          }
+        }
+        Check(readyAt > 0, "jittered addition becomes ready");
+        if (readyAt == 0)
+          break;
+        const auto gap = readyAt - now;
+        Check(gap >= 540 && gap <= 960, "jittered gap inside the randomized window");
+        if (lastReady && gap != lastReady)
+          varied = true;
+        lastReady = gap;
+        jittered.Confirm(readyAt);
+        now = readyAt;
+      }
+      Check(varied, "seeded jitter varies the intervals");
+      Check(PacedBatch{}.Interval() == PacedBatch::IntervalMs, "unseeded pacing stays exact");
+    }
     clicked.eligible = false;
     Check(Select(clicked, {near}, 5, 0).empty(), "invalid click cannot select neighbors");
     std::cout << "Hostile queue selection tests passed (" << checks << " checks)\n";

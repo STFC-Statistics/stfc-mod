@@ -5,6 +5,7 @@
 // startup and again whenever the file changes; a few are also toggled at runtime by hotkeys. Everything runs on
 // the game thread except sync, whose workers retain immutable snapshots.
 
+#include "features/hostile_queue_logic.h"
 #include "shortcuts.h"
 
 #include <toml++/impl/forward_declarations.hpp>
@@ -246,7 +247,8 @@ public:
     bool queue_enabled                   = true;
     bool hostile_queue_t_click           = true;
     bool hostile_queue_match_hull        = true;
-    bool hostile_queue_match_level       = true;
+    // Which candidate levels the Ctrl-H batch queues relative to the clicked hostile's.
+    hostile_queue::LevelMatch hostile_queue_match_level = hostile_queue::LevelMatch::kExact;
     bool hotkeys_enabled                 = true;
     bool hotkeys_extended                = true;
     bool use_scopely_hotkeys             = false;

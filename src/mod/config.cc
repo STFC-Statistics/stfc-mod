@@ -87,6 +87,14 @@ constexpr Choice<MissionHudVisibility> kHudVisibility[] = {
     {"", MissionHudVisibility::kAuto},
 };
 
+// Matches hostile_queue::LevelMatch order: exact, up to the clicked hostile's level, any level.
+constexpr Choice<hostile_queue::LevelMatch> kHostileQueueLevelMatch[] = {
+    {"exact", hostile_queue::LevelMatch::kExact},
+    {"up-to", hostile_queue::LevelMatch::kUpTo},
+    {"any", hostile_queue::LevelMatch::kAny},
+    {"", hostile_queue::LevelMatch::kExact},
+};
+
 constexpr Choice<InstantWarpConfirmation> kInstantWarp[] = {
     {"none", InstantWarpConfirmation::kNone},  {"warp", InstantWarpConfirmation::kWarp},
     {"jump", InstantWarpConfirmation::kJump},  {"left", InstantWarpConfirmation::kWarp},
@@ -865,7 +873,7 @@ void Config::Read(const toml::table& file, toml::table& effective, bool log_valu
   r.Read("control", "queue_enabled", control.queue_enabled);
   r.Read("control", "hostile_queue_t_click", control.hostile_queue_t_click);
   r.Read("control", "hostile_queue_match_hull", control.hostile_queue_match_hull);
-  r.Read("control", "hostile_queue_match_level", control.hostile_queue_match_level);
+  r.Choose("control", "hostile_queue_match_level", control.hostile_queue_match_level, kHostileQueueLevelMatch);
   r.Read("control", "save_settings", control.save_settings);
   r.Read("control", "hotkeys_enabled", control.hotkeys_enabled);
   r.Read("control", "hotkeys_extended", control.hotkeys_extended);

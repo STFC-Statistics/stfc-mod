@@ -27,10 +27,26 @@ inline bool Eligible(const Target& target)
          && std::isfinite(target.x) && std::isfinite(target.y) && std::isfinite(target.z);
 }
 
+// How candidate levels compare to the clicked target's: exact only, up to it, or any.
+enum class LevelMatch { kExact, kUpTo, kAny };
+
+inline bool LevelMatches(int level, int clicked_level, LevelMatch mode)
+{
+  switch (mode) {
+  case LevelMatch::kExact:
+    return level == clicked_level;
+  case LevelMatch::kUpTo:
+    return level <= clicked_level;
+  case LevelMatch::kAny:
+    return true;
+  }
+  return false;
+}
+
 // The clicked target first, then the matching candidates nearest it, capped at what the queue can still hold.
 // Matching is same hull, same level, same system and instance; the batch never searches for replacements later.
 inline std::vector<int64_t> Select(const Target& clicked, const std::vector<Target>& candidates, int capacity,
-                                   int count, bool match_hull = true, bool match_level = true)
+                                   int count, bool match_hull = true, LevelMatch level_match = LevelMatch::kExact)
 {
   if (!Eligible(clicked) || capacity <= 0 || count < 0 || count >= capacity)
     return {};
@@ -38,7 +54,7 @@ inline std::vector<int64_t> Select(const Target& clicked, const std::vector<Targ
   std::unordered_set<int64_t> seen{clicked.id};
   for (const auto& target : candidates) {
     if (Eligible(target) && (!match_hull || target.hull == clicked.hull)
-        && (!match_level || target.level == clicked.level) && target.galaxy == clicked.galaxy
+        && LevelMatches(target.level, clicked.level, level_match) && target.galaxy == clicked.galaxy
         && target.system == clicked.system && target.instance == clicked.instance && seen.insert(target.id).second)
       matching.push_back(target);
   }
@@ -70,6 +86,22 @@ struct PacedBatch {
   size_t                   cursor = 0;
   std::vector<int64_t>     ids;
 
+  // A zero state draws no jitter, which keeps the pacing exact for tests. Seeded, every interval is
+  // IntervalMs - 200 plus a uniform 0..400, so additions keep human-paced irregular timing.
+  uint32_t jitter_state = 0;
+
+  uint32_t Jitter()
+  {
+    if (!jitter_state)
+      return 0;
+    jitter_state ^= jitter_state << 13;
+    jitter_state ^= jitter_state >> 17;
+    jitter_state ^= jitter_state << 5;
+    return jitter_state % 401;
+  }
+  int64_t Interval()
+  { return jitter_state ? IntervalMs - 200 + static_cast<int64_t>(Jitter()) : IntervalMs; }
+
   bool Active() const
   { return player > 0 && cursor < ids.size(); }
   void Cancel()
@@ -89,9 +121,9 @@ struct PacedBatch {
     capacity = limit;
     existing = count;
     cursor   = 0;
-    nextAt   = now + IntervalMs;
+    nextAt   = now + Interval();
     lastTick = now;
-    expires  = now + IntervalMs * ids.size() + 3000;
+    expires  = now + (IntervalMs + 200) * ids.size() + 3000;
     return true;
   }
   BatchTick Tick(int64_t now)
@@ -112,7 +144,7 @@ struct PacedBatch {
     if (!Active())
       return;
     ++cursor;
-    nextAt = now + IntervalMs;
+    nextAt = now + Interval();
   }
 };
 } // namespace hostile_queue
