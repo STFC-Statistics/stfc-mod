@@ -135,6 +135,12 @@ queue_enabled = true
 # it (same hull, level and system) on the selected ship's action queue, one addition every 750 ms.
 hostile_queue_t_click = true
 
+# Off: the batch also queues other hostile hulls in the system, not just the clicked one's hull.
+hostile_queue_match_hull = true
+
+# Off: the batch also queues hostiles of other levels, not just the clicked one's level.
+hostile_queue_match_level = true
+
 # If you prefer to use Scopely's hotkeys set this to true
 use_scopely_hotkeys = false
 # Show the game's Settings > Modify Shortcuts entry while the mod's shortcuts are in use.

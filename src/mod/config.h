@@ -245,6 +245,8 @@ public:
     bool kirshara_fixes                  = true;
     bool queue_enabled                   = true;
     bool hostile_queue_t_click           = true;
+    bool hostile_queue_match_hull        = true;
+    bool hostile_queue_match_level       = true;
     bool hotkeys_enabled                 = true;
     bool hotkeys_extended                = true;
     bool use_scopely_hotkeys             = false;

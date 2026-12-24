@@ -110,6 +110,18 @@ int main()
     other   = near;
     other.x = -1;
     Check(Select(clicked, {other, near}, 5, 0)[1] == near.id, "stable distance ties");
+    // Loosened matching: level and hull constraints lift independently, system constraints never do.
+    auto lower = near;
+    lower.level--;
+    Check(Select(clicked, {lower}, 5, 0).size() == 1, "strict level mismatch");
+    Check(Select(clicked, {lower}, 5, 0, true, false).size() == 2, "loose level matches");
+    Check(Select(clicked, {lower}, 5, 0, true, false)[1] == lower.id, "loose level picks the mismatch");
+    auto alien = near;
+    alien.hull += 7;
+    Check(Select(clicked, {alien}, 5, 0, false, true).size() == 2, "loose hull matches");
+    Check(Select(clicked, {alien}, 5, 0).size() == 1, "strict hull mismatch");
+    alien.system++;
+    Check(Select(clicked, {alien}, 5, 0, false, false).size() == 1, "system never loosens");
     clicked.eligible = false;
     Check(Select(clicked, {near}, 5, 0).empty(), "invalid click cannot select neighbors");
     std::cout << "Hostile queue selection tests passed (" << checks << " checks)\n";

@@ -864,6 +864,8 @@ void Config::Read(const toml::table& file, toml::table& effective, bool log_valu
   r.Read("control", "primary_protects_queue", control.primary_protects_queue);
   r.Read("control", "queue_enabled", control.queue_enabled);
   r.Read("control", "hostile_queue_t_click", control.hostile_queue_t_click);
+  r.Read("control", "hostile_queue_match_hull", control.hostile_queue_match_hull);
+  r.Read("control", "hostile_queue_match_level", control.hostile_queue_match_level);
   r.Read("control", "save_settings", control.save_settings);
   r.Read("control", "hotkeys_enabled", control.hotkeys_enabled);
   r.Read("control", "hotkeys_extended", control.hotkeys_extended);

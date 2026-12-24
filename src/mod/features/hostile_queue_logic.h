@@ -30,16 +30,16 @@ inline bool Eligible(const Target& target)
 // The clicked target first, then the matching candidates nearest it, capped at what the queue can still hold.
 // Matching is same hull, same level, same system and instance; the batch never searches for replacements later.
 inline std::vector<int64_t> Select(const Target& clicked, const std::vector<Target>& candidates, int capacity,
-                                   int count)
+                                   int count, bool match_hull = true, bool match_level = true)
 {
   if (!Eligible(clicked) || capacity <= 0 || count < 0 || count >= capacity)
     return {};
   std::vector<Target>         matching;
   std::unordered_set<int64_t> seen{clicked.id};
   for (const auto& target : candidates) {
-    if (Eligible(target) && target.hull == clicked.hull && target.level == clicked.level
-        && target.galaxy == clicked.galaxy && target.system == clicked.system && target.instance == clicked.instance
-        && seen.insert(target.id).second)
+    if (Eligible(target) && (!match_hull || target.hull == clicked.hull)
+        && (!match_level || target.level == clicked.level) && target.galaxy == clicked.galaxy
+        && target.system == clicked.system && target.instance == clicked.instance && seen.insert(target.id).second)
       matching.push_back(target);
   }
   const auto distance = [&clicked](const Target& target) {

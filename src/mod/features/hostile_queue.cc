@@ -152,7 +152,9 @@ void StartHostileBatch(int64_t target_id)
     auto* object = enumerator->Current();
     candidates.push_back(HostileSnapshot(object ? object->As<FleetDeployedData>() : nullptr));
   }
-  auto ids = hostile_queue::Select(clicked, candidates, capacity, count);
+  const auto& control = Config::Get().control;
+  auto        ids     = hostile_queue::Select(clicked, candidates, capacity, count, control.hostile_queue_match_hull,
+                                              control.hostile_queue_match_level);
   if (hostile_batch.Start(player->Id(), clicked, std::move(ids), capacity, count, HostileMilliseconds()))
     spdlog::info("[HostileQueueSelection] Scheduled {} targets for ship {} (queue {}/{}, interval {} ms)",
                  hostile_batch.ids.size(), player->Id(), count, capacity, hostile_queue::PacedBatch::IntervalMs);
