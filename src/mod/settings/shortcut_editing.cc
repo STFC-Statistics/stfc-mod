@@ -80,6 +80,8 @@ namespace
       {Action::kActionRecall, kFleet, "Recall ship", "Recall the selected ship."},
       {Action::kActionRecallCancel, kFleet, "Cancel recall", "Stop the selected ship's recall."},
       {Action::kActionRepair, kFleet, "Repair ship", "Repair the selected ship, one stage for each press."},
+      {Action::kQueueHostiles, kFleet, "Queue matching hostiles",
+       "Queue the target card's hostile and the matching hostiles nearest it on the selected ship's action queue."},
       {Action::kSelectShip1, kFleet, "Select ship 1", kSelectHelp},
       {Action::kSelectShip2, kFleet, "Select ship 2", kSelectHelp},
       {Action::kSelectShip3, kFleet, "Select ship 3", kSelectHelp},

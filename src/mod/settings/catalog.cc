@@ -301,13 +301,15 @@ namespace
         TOGGLE(kControls, control, primary_protects_queue, "Protect queue from primary action", kLive,
                "Block Primary Action while the selected ship has queued targets. "
                "You can still add targets, clear the queue and cancel warp."),
-        TOGGLE(kControls, control, hostile_queue_t_click, "Ctrl-H queues matching hostiles", kLive,
-               "With a hostile's target card open in system view, Ctrl-H queues it and the matching hostiles "
-               "nearest it on the selected ship's action queue, one addition at a randomized human-paced interval."),
+        TOGGLE(kControls, control, hostile_queue_t_click, "Queue matching hostiles shortcut", kLive,
+               "With a hostile's target card open in system view, the queue hostiles shortcut queues it and the "
+               "matching hostiles nearest it on the selected ship's action queue, one addition at a randomized "
+               "human-paced interval. Its keys are under Shortcuts."),
         TOGGLE(kControls, control, hostile_queue_match_hull, "Hostile queue matches hull type", kLive,
-               "Off: the Ctrl-H batch also queues other hostile hulls in the system, not just the clicked one's."),
+               "Off: the queue hostiles batch also queues other hostile hulls in the system, not just the "
+               "clicked one's."),
         Row{kControls, "control", "hostile_queue_match_level", "Hostile queue level matching",
-            "Which hostile levels the Ctrl-H batch queues, relative to the clicked target's level.",
+            "Which hostile levels the queue hostiles batch queues, relative to the clicked target's level.",
             Timing::kLive,
             Choice{{"Exact level", "Up to the target's level", "Any level"},
                    {"exact", "up-to", "any"},

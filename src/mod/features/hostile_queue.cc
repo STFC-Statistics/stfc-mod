@@ -1,12 +1,14 @@
-// [control].hostile_queue_t_click: one finite, paced native action queue from Ctrl-H on a target card.
+// [control].hostile_queue_t_click and [shortcuts].queue_hostiles: one finite, paced native action queue on a
+// target card.
 //
-// Pressing Ctrl-H in system view with a hostile's card open queues it and the matching hostiles nearest it -
+// Pressing the shortcut in system view with a hostile's card open queues it and the matching hostiles nearest it -
 // same system and instance, with hull and level matching set in the in-game Mod Settings - on the selected
 // ship's native action queue, one addition per randomized 550-950 ms interval, up to what the queue can still
 // hold. The batch is finite: it never refills and never searches for replacements.
 //
 // The gesture is a key press only, never a click: the primary action is bound to the mouse, so a chorded
-// click would attack the target directly, and a direct engagement clears the queue natively. The target is
+// click would attack the target directly, and a direct engagement clears the queue natively. The key press
+// goes through the shortcut registry, so its chord is one the player can rebind. The target is
 // the one the open card shows, resolved the way the queue button resolves it. Capacity, count and validity
 // come straight from the ActionQueueManager - the combat preview's count context is a UI facade over those
 // same calls - so neither the preview lifecycle nor the screen the player is looking at takes part in the
@@ -16,6 +18,7 @@
 #include "config.h"
 #include "features/features.h"
 #include "features/hostile_queue_logic.h"
+#include "shortcuts.h"
 
 #include "game/app.h"
 #include "game/fleet.h"
@@ -34,7 +37,6 @@
 namespace
 {
 hostile_queue::PacedBatch hostile_batch;
-bool                      hostile_chord_held = false;
 
 int64_t HostileMilliseconds()
 {
@@ -53,7 +55,6 @@ void CancelHostileBatch(const char* reason)
 void ResetHostileQueueSelection()
 {
   hostile_batch.Cancel();
-  hostile_chord_held = false;
 }
 
 bool HostileSameAddress(NodeAddress* address, const hostile_queue::Target& seed)
@@ -249,7 +250,7 @@ void TriggerHostileBatch()
     if (id <= 0)
       continue;
     // An in-flight batch belongs to an earlier request; only a completed new gesture replaces it.
-    CancelHostileBatch("new Ctrl-H request");
+    CancelHostileBatch("new queue hostiles request");
     StartHostileBatch(id);
     return;
   }
@@ -260,15 +261,9 @@ void HostileQueueFrame()
 {
   if (!Config::Get().control.hostile_queue_t_click) {
     CancelHostileBatch("feature disabled");
-    hostile_chord_held = false;
     return;
   }
-  const bool chord = unity::Key::Pressed(unity::KeyCode::H)
-                     && (unity::Key::Pressed(unity::KeyCode::LeftControl)
-                         || unity::Key::Pressed(unity::KeyCode::RightControl));
-  const bool pressed    = chord && !hostile_chord_held;
-  hostile_chord_held    = chord;
-  const bool in_system  = Hub::CurrentSection() == SectionID::Navigation_System;
+  const bool in_system = Hub::CurrentSection() == SectionID::Navigation_System;
   // Escape is the stop gesture, but only in system view, where the feature acts; everywhere else the batch
   // finishes on its own, since nothing about the additions depends on the screen the player is looking at.
   if (in_system && unity::Key::Pressed(unity::KeyCode::Escape)) {
@@ -276,7 +271,7 @@ void HostileQueueFrame()
     return;
   }
   ProcessHostileBatch();
-  if (pressed && in_system && !unity::Key::IsInputFocused())
+  if (in_system && !unity::Key::IsInputFocused() && Shortcut::IsDown(Action::kQueueHostiles))
     TriggerHostileBatch();
 }
 
