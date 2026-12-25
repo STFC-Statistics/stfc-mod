@@ -92,6 +92,21 @@
         "label": "Protect queue from primary action",
         "help": "Block Primary Action while the selected ship has queued targets. You can still add targets, clear the queue and cancel warp."
       },
+      "hostile_queue_t_click": {
+        "label": "Queue matching hostiles shortcut",
+        "help": "With a hostile's target card open in system view, the queue hostiles shortcut queues it and the matching hostiles nearest it on the selected ship's action queue, one addition at a randomized human-paced interval. Its keys are under Shortcuts."
+      },
+      "hostile_queue_match_hull": {
+        "label": "Hostile queue matches hull type",
+        "help": "Off: the queue hostiles batch also queues other hostile hulls in the system, not just the clicked one's."
+      },
+      "hostile_queue_match_level": {
+        "label": "Hostile queue level matching",
+        "help": "Which hostile levels the queue hostiles batch queues, relative to the clicked target's level.",
+        "exact": "Exact level",
+        "up-to": "Up to the target's level",
+        "any": "Any level"
+      },
       "repair_speedups": {
         "label": "Repair shortcut uses speedups",
         "help": "After starting a repair and asking for help, further presses of the repair shortcut open the speedups, spend them down to the free time, and take the free repair."
@@ -781,6 +796,10 @@
     "action_repair": {
       "label": "Repair ship",
       "help": "Repair the selected ship, one stage for each press."
+    },
+    "queue_hostiles": {
+      "label": "Queue matching hostiles",
+      "help": "Queue the target card's hostile and the matching hostiles nearest it on the selected ship's action queue."
     },
     "select_ship1": {
       "label": "Select ship 1",
