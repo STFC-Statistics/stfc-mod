@@ -728,11 +728,7 @@ bool Config::SetValue(std::string_view section, std::string_view key, const toml
     NoteSavedValue(section, key, value);
     ForgetSessionEdit(section, key);
   } else {
-    ForgetSessionEdit(section, key);
-    toml::table one;
-    one.insert(key, value);
-    session_edits.push_back(
-        {std::string(section), std::string(key), std::move(one), FileValue(applied_file, section, key)});
+    KeepForSession(section, key, value);
   }
   // Reading the file again applies the value with its checks and derived settings, such as shortcut bindings. An
   // unreadable file keeps the current settings, so the value is applied to them directly.
@@ -744,6 +740,15 @@ bool Config::SetValue(std::string_view section, std::string_view key, const toml
     apply(Get());
   }
   return true;
+}
+
+void Config::KeepForSession(std::string_view section, std::string_view key, const toml::node& value)
+{
+  ForgetSessionEdit(section, key);
+  toml::table one;
+  one.insert(key, value);
+  session_edits.push_back(
+      {std::string(section), std::string(key), std::move(one), FileValue(applied_file, section, key)});
 }
 
 std::string Config::SettingText(std::string_view section, std::string_view key)
@@ -826,6 +831,7 @@ void Config::Read(const toml::table& file, toml::table& effective, bool log_valu
       {"giftsbulkclaimhooks", &Patches::giftsbulkclaimhooks},
       {"havenbuildingnamehooks", &Patches::havenbuildingnamehooks},
       {"havenhistoryhooks", &Patches::havenhistoryhooks},
+      {"haventhemeloadinghooks", &Patches::haventhemeloadinghooks},
       {"havenzoomhooks", &Patches::havenzoomhooks},
       {"hotkeyhooks", &Patches::hotkeyhooks},
       {"instantcargocounterhooks", &Patches::instantcargocounterhooks},
@@ -891,6 +897,7 @@ void Config::Read(const toml::table& file, toml::table& effective, bool log_valu
   r.Read("graphics", "ui_scale_ship", g.ui_scale_ship);
   r.Read("graphics", "ui_scale_viewer", g.ui_scale_viewer);
   r.Read("graphics", "zoom", g.zoom);
+  r.Read("graphics", "use_haven_winter_theme", g.use_haven_winter_theme);
   r.ReadValid("graphics", "haven_zoom", g.haven_zoom, [](float v) { return std::isfinite(v) && v >= 0.0f; });
   r.ReadValid("graphics", "interior_zoom_scale", g.interior_zoom_scale,
               [](float v) { return std::isfinite(v) && v >= 1.0f; });
@@ -995,6 +1002,10 @@ void Config::Read(const toml::table& file, toml::table& effective, bool log_valu
   r.Read("ui", "disable_veil_chat", u.disable_veil_chat);
   r.Read("ui", "show_player_title", u.show_player_title);
   r.Read("ui", "streamer_mode", u.streamer_mode);
+  r.Read("ui", "streamer_hide_system", u.streamer_hide_system);
+  r.Read("ui", "streamer_hide_player_id", u.streamer_hide_player_id);
+  r.Read("ui", "streamer_hide_bookmarks", u.streamer_hide_bookmarks);
+  r.Read("ui", "streamer_keep_chat_closed", u.streamer_keep_chat_closed);
   r.Read("ui", "auto_open_bulk_claim_flyout", u.auto_open_bulk_claim_flyout);
   u.daily_bulk_claim_factions = ReadFactions(r);
   r.Read("ui", "daily_bulk_claim_toggle_default_on", u.daily_bulk_claim_toggle_default_on);
@@ -1019,6 +1030,8 @@ void Config::Read(const toml::table& file, toml::table& effective, bool log_valu
   r.Read("ui", "ship_can_build", u.ship_can_build);
   r.Read("ui", "officer_hide_max", u.officer_hide_max);
   r.Read("ui", "tech_search", u.tech_search);
+  r.Read("ui", "orbit_menu_left", u.orbit_menu_left);
+  r.Read("ui", "orbit_menu_right", u.orbit_menu_right);
   r.ReadRenamed("ui", "format_cargo_values", "cargo_format", u.format_cargo_values);
   r.Read("ui", "new_cosmetics_first", u.new_cosmetics_first);
   r.Read("ui", "officer_sort", u.officer_sort);
