@@ -19,6 +19,9 @@
 #include <optional>
 #include <string>
 
+// In navigation.h.
+enum class NodeDepth : int32_t;
+
 enum class DeployedFleetType : int32_t {
   Nonexistent     = 0,
   Player          = 1,
@@ -60,6 +63,9 @@ struct NodeAddress : il2cpp::Object {
   { return Get<"Planet", int64_t>(); }
   int32_t Instance()
   { return Get<"Instance", int32_t>(); }
+  // A copy that ends at `depth`, such as the system of a planet.
+  NodeAddress* FilterByDepth(NodeDepth depth)
+  { return Call<"FilterByDepth", NodeAddress*>(depth); }
 };
 
 struct FleetDeployedData : il2cpp::Object {
