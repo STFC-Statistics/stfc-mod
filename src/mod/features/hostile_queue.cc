@@ -72,10 +72,12 @@ hostile_queue::Target HostileSnapshot(FleetDeployedData* fleet)
   if (!fleet || fleet->FleetType() != DeployedFleetType::Marauder)
     return target;
   auto* hull = fleet->Hull();
-  // Hidden hostiles - cloaked or otherwise undetected - are not targetable: the game filters them out of
-  // navigation and refuses their engagement with a message box, so the batch must not queue them either.
+  // Hidden hostiles are cloaked and not detected: the Cloaked status effect hides them and the Detected one
+  // reveals them again. Fleets that are simply visible carry neither, so the Detected effect never gates on
+  // its own - only the combination does, which is how the game itself treats engagement of cloaked targets.
+  const bool hidden = fleet->HasActiveStatusEffect(StatusEffectType::Cloaked) && !fleet->IsDetected();
   if (!hull || fleet->IsDestroyed() || fleet->CurrentlyBattling() || fleet->IsInActionQueue()
-      || fleet->BlockFromQueue() || !fleet->IsDetected())
+      || fleet->BlockFromQueue() || hidden)
     return target;
   const auto type = hull->Type();
   if (type != HullType::Destroyer && type != HullType::Survey && type != HullType::Explorer
@@ -129,7 +131,11 @@ void StartHostileBatch(int64_t target_id)
     return;
   const auto clicked = HostileSnapshot(deployment->GetDeployedFleet(target_id));
   auto*      own     = deployment->GetDeployedFleet(player->Id());
-  if (!hostile_queue::Eligible(clicked) || !own || !HostileSameAddress(own->address(), clicked))
+  if (!hostile_queue::Eligible(clicked)) {
+    spdlog::info("[HostileQueueSelection] Target not queueable: hidden, destroyed, battling or already queued");
+    return;
+  }
+  if (!own || !HostileSameAddress(own->address(), clicked))
     return;
 
   // Scope 1 is NonLocalPlayer. Snapshot once; never search for replacements or refill.
@@ -158,6 +164,8 @@ void StartHostileBatch(int64_t target_id)
   const auto& control = Config::Get().control;
   auto        ids     = hostile_queue::Select(clicked, candidates, capacity, count, control.hostile_queue_match_hull,
                                               control.hostile_queue_match_level);
+  if (ids.empty())
+    spdlog::info("[HostileQueueSelection] No matching hostiles in this system; nothing to queue");
   // A nonzero seed randomizes every interval: human-paced irregular additions instead of a metronome.
   hostile_batch.jitter_state = static_cast<uint32_t>(HostileMilliseconds()) * 2654435761u | 1u;
   if (hostile_batch.Start(player->Id(), clicked, std::move(ids), capacity, count, HostileMilliseconds()))
@@ -281,8 +289,10 @@ bool InstallHostileQueueSelection()
 {
   // Missing negative predicates would otherwise read as false and permit an unsafe native addition.
   using Fleet = FleetDeployedData::Class;
+  // A missing HasActiveStatusEffect reads cloaked as false, which would permit queueing hidden hostiles.
   if (!Fleet::HasProperty<"IsDestroyed", bool>() || !Fleet::HasProperty<"CurrentlyBattling", bool>()
-      || !Fleet::HasProperty<"IsInActionQueue", bool>() || !Fleet::HasProperty<"BlockFromQueue", bool>()) {
+      || !Fleet::HasProperty<"IsInActionQueue", bool>() || !Fleet::HasProperty<"BlockFromQueue", bool>()
+      || !Fleet::Method<bool(StatusEffectType)>("HasActiveStatusEffect")) {
     spdlog::warn("[HostileQueueSelection] Required target exclusion predicates unavailable; disabled");
     return false;
   }

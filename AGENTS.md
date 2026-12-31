@@ -39,6 +39,43 @@ zig build test-il2cpp test-mod test-sync test-spud test-launcher
 See [contributor checks](CONTRIBUTING.md#run-checks-before-submitting) for coverage and SDK requirements.
 Outputs use `zig-out`, generated sources use `.zig-cache`, and SDKs use `.cache/toolchain`.
 
+### Windows hosts
+
+Windows builds need the Visual Studio environment loaded first. Zig reads `INCLUDE` and `LIB` for the MSVC STL,
+CRT and C++/WinRT, which its own MSVC detection does not supply; without them every compile fails with
+`unable to find dynamic system library 'libucrt'`. Run the batch file once per shell, before any `zig build`:
+
+```bat
+"C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Auxiliary\Build\vcvars64.bat"
+```
+
+(The exact root varies with the edition installed; `BuildTools` above is the Build Tools-only install.)
+
+vcvars is a batch file, so from PowerShell or a non-cmd shell run the whole build through `cmd /c` — the
+environment does not survive otherwise. `Launch-VsDevShell.ps1` is not a reliable substitute. A wrapper such as
+`.cache/build-mod.cmd` keeps quoting simple:
+
+```bat
+@echo off
+call "C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Auxiliary\Build\vcvars64.bat" >nul 2>&1
+cd /d C:\Users\Danny\Desktop\dev\stfc-mod
+.cache\toolchain\zig-x86_64-windows-0.16.0\zig.exe build -Dtarget=x86_64-windows-msvc
+```
+
+Do not run `zig build fmt` here unless you know your clang-format matches upstream's. The version is unpinned and
+CI does not check formatting; a newer clang-format (for example 23.x) rewrites aligned declarations across the
+whole tree, burying real changes under noise. Format only the files you change, by hand if needed.
+
+`zig build mods` compiles every translation unit but stops at the `mods` static library — it catches compile
+errors, not link errors. The binary the game loads comes from the default step:
+
+```sh
+zig build -Dtarget=x86_64-windows-msvc   # links zig-out/bin/version.dll
+```
+
+When `zig` is not on PATH, look for a copy under `.cache/toolchain/` (for example
+`.cache/toolchain/zig-x86_64-windows-0.16.0/zig.exe`) before downloading one.
+
 ## Source map
 
 | Path | Responsibility |

@@ -52,6 +52,8 @@ enum class FleetRemovalReason : int32_t {
 };
 
 // A location in the galaxy, a protobuf message.
+enum class StatusEffectType : int32_t;
+
 struct NodeAddress : il2cpp::Object {
   using Class = il2cpp::Class<"Digit.Client.PrimeLib.Runtime", "Digit.PrimeServer.Models", "NodeAddress">;
 
@@ -101,10 +103,13 @@ struct FleetDeployedData : il2cpp::Object {
   { return Get<"IsInActionQueue", bool>(); }
   bool BlockFromQueue()
   { return Get<"BlockFromQueue", bool>(); }
-  // False while the fleet is cloaked or otherwise hidden from the local player. NavigationManager filters the
-  // map with it and the pre-scan card refuses undetected engagement, so target selection must too.
+  // True only while the fleet carries the Detected status effect - a cloaked fleet someone has revealed. Fleets
+  // that are simply visible do not carry it, so this never gates targeting on its own: hidden is cloaked and
+  // not detected.
   bool IsDetected()
   { return Get<"IsDetected", bool>(); }
+  bool HasActiveStatusEffect(StatusEffectType type)
+  { return Call<"HasActiveStatusEffect", bool(StatusEffectType)>(type); }
   NodeAddress* address()
   { return Field<"_address", NodeAddress*>(); }
   // The fleet's ship ids.
