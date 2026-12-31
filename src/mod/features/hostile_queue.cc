@@ -72,8 +72,10 @@ hostile_queue::Target HostileSnapshot(FleetDeployedData* fleet)
   if (!fleet || fleet->FleetType() != DeployedFleetType::Marauder)
     return target;
   auto* hull = fleet->Hull();
+  // Hidden hostiles - cloaked or otherwise undetected - are not targetable: the game filters them out of
+  // navigation and refuses their engagement with a message box, so the batch must not queue them either.
   if (!hull || fleet->IsDestroyed() || fleet->CurrentlyBattling() || fleet->IsInActionQueue()
-      || fleet->BlockFromQueue())
+      || fleet->BlockFromQueue() || !fleet->IsDetected())
     return target;
   const auto type = hull->Type();
   if (type != HullType::Destroyer && type != HullType::Survey && type != HullType::Explorer

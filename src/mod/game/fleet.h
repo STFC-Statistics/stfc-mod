@@ -101,6 +101,10 @@ struct FleetDeployedData : il2cpp::Object {
   { return Get<"IsInActionQueue", bool>(); }
   bool BlockFromQueue()
   { return Get<"BlockFromQueue", bool>(); }
+  // False while the fleet is cloaked or otherwise hidden from the local player. NavigationManager filters the
+  // map with it and the pre-scan card refuses undetected engagement, so target selection must too.
+  bool IsDetected()
+  { return Get<"IsDetected", bool>(); }
   NodeAddress* address()
   { return Field<"_address", NodeAddress*>(); }
   // The fleet's ship ids.
