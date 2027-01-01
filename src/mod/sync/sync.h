@@ -315,6 +315,9 @@ class RecordStore
 {
 public:
   void Reset();
+  // The canonical local player id stamped into records as `pid`, a string like profile `uid`. Empty ids are ignored:
+  // unknown is better than wrong.
+  void SetPlayerId(std::string player_id);
   bool Apply(Stream stream, RecordSet records, Update mode = Update::kMerge);
   bool Contains(Stream stream, const json& key) const;
   // The current record under `key`, or null.
@@ -334,6 +337,7 @@ private:
     std::deque<json> order;
   };
   uint64_t                                                                   generation_ = 0;
+  std::string                                                                player_id_;
   std::array<std::optional<Collection>, static_cast<size_t>(Stream::kCount)> streams_;
 };
 
@@ -520,8 +524,10 @@ void ProcessAllianceLeague(const Input& input);
 // The local player's own record from a UserProfiles response; needs user_id and level.
 void ProcessOwnProfile(const Input& input);
 
-// sync.cc. Publish drops records from an older session.
+// sync.cc. Publish drops records from an older session. PlayerIdentified stores the local player's canonical id for
+// this session once the own profile has confirmed it.
 void Publish(Stream stream, RecordSet records, uint64_t generation, Update mode = Update::kMerge);
+void PlayerIdentified(const std::string& player_id, uint64_t generation);
 bool HasBattle(uint64_t id, uint64_t generation);
 // The record a stream holds under `key` in this session, or null. Processors read earlier responses through it.
 std::shared_ptr<const json> LoadRecord(Stream stream, const json& key, uint64_t generation);

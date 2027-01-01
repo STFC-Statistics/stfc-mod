@@ -1991,6 +1991,7 @@ void ProcessOwnProfile(const Input& input)
       profiles, [&input](const pb::UserProfile& profile) { return profile.userid() == input.user_id; });
   if (own == profiles.end())
     return;
+  PlayerIdentified(input.user_id, input.generation);
   own_alliance = {input.generation, own->allianceid()};
   OwnAllianceListed(input.generation, own->allianceid());
   RecordSet records;

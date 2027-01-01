@@ -363,6 +363,16 @@ void Publish(Stream stream, RecordSet records, uint64_t generation, Update mode)
   state.ready.notify_all();
 }
 
+void PlayerIdentified(const std::string& player_id, uint64_t generation)
+{
+  if (player_id.empty())
+    return;
+  auto&            state = State();
+  std::scoped_lock lock(state.mutex);
+  if (generation == state.records.Generation())
+    state.records.SetPlayerId(player_id);
+}
+
 bool HasBattle(uint64_t id, uint64_t generation)
 {
   auto&            state = State();

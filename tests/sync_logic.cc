@@ -428,6 +428,48 @@ void ShipTolerance()
   apply(10, 10.03);
   Check(Send(target)[0]["level_percentage"] == 10.03, "meaningful progress change is uploaded");
 }
+void PlayerIdentity()
+{
+  auto target = Target();
+  store.Apply(Stream::kResources, {{3, {{"rid", 3}, {"amount", 100}}}}, Update::kFull);
+  const auto anonymous = Send(target);
+  Check(anonymous.size() == 1 && !anonymous[0].contains("pid"), "records published before the identity omit pid");
+  store.Apply(Stream::kJobs, {{"job", {{"uuid", "job"}}}}, Update::kReplace);
+  const auto anonymous_job = Send(target);
+  Check(anonymous_job.size() == 1 && !anonymous_job[0].contains("pid"), "removable records can predate the identity");
+
+  game::UserProfilesResponse profiles;
+  auto*                      own = profiles.add_userprofiles();
+  own->set_userid("me");
+  ProcessOwnProfile({store.Generation(), profiles.SerializeAsString(), "me", 10});
+  const auto profile = Send(target);
+  Check(profile.size() == 1, "the own profile is sent");
+  Check(profile[0]
+            == json::parse(R"({"type":"profile","pid":"me","uid":"me","level":10,"xp":0,"military_might":0,)"
+                           R"("planetary_base_unlocked":false})"),
+        "the profile's pid matches its uid representation");
+
+  store.Apply(Stream::kResources, {{3, {{"rid", 3}, {"amount", 100}}}}, Update::kFull);
+  const auto identified = Send(target);
+  Check(identified.size() == 1 && identified[0]["pid"] == "me", "once known, pid is stamped centrally");
+
+  store.Apply(Stream::kFleets,
+              {{json::array({1, true}),
+                json::array({{{"fid", 5}, {"slot", 0}, {"state_name", "station"}, {"src", "client"}}})}});
+  const auto fleet = Send(target);
+  Check(fleet.size() == 1 && fleet[0]["pid"] == "me", "array records carry pid on every item");
+
+  store.Apply(Stream::kJobs, {}, Update::kReplace);
+  const auto removal = Send(target);
+  Check(removal.size() == 1 && removal[0] == json::parse(R"({"type":"completed_job","uuid":"job","pid":"me"})"),
+        "removal records carry pid too, even for a record first published without it");
+
+  store.Reset();
+  store.Apply(Stream::kResources, {{3, {{"rid", 3}, {"amount", 100}}}}, Update::kFull);
+  auto       fresh = Target();
+  const auto next  = Send(fresh);
+  Check(next.size() == 1 && !next[0].contains("pid"), "a new session does not reuse the previous player id");
+}
 void RetryAndCoalescing()
 {
   auto target = Target();
@@ -1587,7 +1629,8 @@ void AllianceLeague()
   league(AllianceBytes(55, 4, 45));
   const auto first = Drain(target);
   Check(first.contains("alliance_league") && first.at("alliance_league").size() == 1
-            && first.at("alliance_league")[0] == json::parse(R"({"type":"alliance_league","league":4,"level":45})"),
+            && first.at("alliance_league")[0]
+                   == json::parse(R"({"type":"alliance_league","pid":"me","league":4,"level":45})"),
         "only the league and level are sent");
   league(AllianceBytes(55, 4, 45));
   Check(!Drain(target).contains("alliance_league"), "unchanged values are sent once");
@@ -1686,9 +1729,9 @@ void Territories()
   for (const auto& record : first)
     by_id[record.at("territory_id").get<int64_t>()] = record;
   Check(by_id.at(7)
-            == json::parse(R"({"type":"territory","territory_id":7,"state":"owned","node_ids":[70,71],"tier":2,)"
-                           R"("takeover_periods":[{"weekday":3,"start_hour_utc":18,"duration_min":120,"type":0}],)"
-                           R"("last_takeover":null})"),
+            == json::parse(R"({"type":"territory","pid":"me","territory_id":7,"state":"owned","node_ids":[70,71],)"
+                           R"("tier":2,"takeover_periods":[{"weekday":3,"start_hour_utc":18,"duration_min":120,)"
+                           R"("type":0}],"last_takeover":null})"),
         "a territory is its id, state, systems, tier and periods");
   Check(by_id.at(8).at("state") == "takeover" && by_id.at(8).at("tier") == 3, "a takeover slot has its own state");
   const auto text = first.dump();
@@ -1751,7 +1794,7 @@ void Territories()
   Check(changed.size() == 2, "a lost and a gained territory are both reported");
   bool lost = false, gained = false;
   for (const auto& record : changed) {
-    lost |= record == json::parse(R"({"type":"lost_territory","territory_id":8})");
+    lost |= record == json::parse(R"({"type":"lost_territory","pid":"me","territory_id":8})");
     gained |= record.at("type") == "territory" && record.at("territory_id") == 9
               && record.at("last_takeover") == json::parse(R"({"start":1700400000,"end":1700407200})");
   }
@@ -1814,7 +1857,7 @@ void Territories()
         "the new alliance's territories are sent");
   OwnProfile(0);
   const auto gone = territories(Drain(target));
-  Check(gone.size() == 1 && gone[0] == json::parse(R"({"type":"lost_territory","territory_id":9})"),
+  Check(gone.size() == 1 && gone[0] == json::parse(R"({"type":"lost_territory","pid":"me","territory_id":9})"),
         "leaving the alliance reports its territories as lost");
 }
 namespace models                      = Digit::PrimePlatform::Models;
@@ -3156,6 +3199,11 @@ void Publish(Stream stream, RecordSet records, uint64_t generation, Update mode)
   if (generation == store.Generation())
     store.Apply(stream, std::move(records), mode);
 }
+void PlayerIdentified(const std::string& player_id, uint64_t generation)
+{
+  if (!player_id.empty() && generation == store.Generation())
+    store.SetPlayerId(player_id);
+}
 std::shared_ptr<const json> LoadRecord(Stream stream, const json& key, uint64_t generation)
 { return generation == store.Generation() ? store.Find(stream, key) : nullptr; }
 void QueueNewBattles(const std::vector<uint64_t>&, uint64_t) {}
@@ -3189,6 +3237,7 @@ int main()
   run("jobs", Jobs);
   run("haven", HavenRecovery);
   run("ships", ShipTolerance);
+  run("player identity", PlayerIdentity);
   run("retry", RetryAndCoalescing);
   run("ambiguous removal", AmbiguousRemoval);
   run("empty baselines", EmptyBaselines);
