@@ -1,7 +1,7 @@
 // [shortcuts] debug_probe_preset_write: the probe and queue groundwork for officer-preset writes, installed with
-// [patches] testpatches. The shortcut queues a no-op write of the first occupied preset slot — the slot's own
-// current name, order and officers written back, the safest possible write — and the frame function runs queued
-// writes one at a time, so writes relayed from outside the game can later be serialized here.
+// [patches] testpatches. The shortcut queues a name-toggle write of the first occupied preset slot — a trailing
+// " !" marker appended or stripped, reversible by pressing again — and the frame function runs queued writes one
+// at a time, so writes relayed from outside the game can later be serialized here.
 
 #include "config.h"
 #include "features/features.h"
@@ -152,15 +152,23 @@ void ProbePresetWrite()
     spdlog::warn("[PresetWrite] probe: no occupied officer-preset slot; save a preset in game first");
     return;
   }
-  auto*              params = chosen->OfficerPresetSlotParams();
+  auto*     params = chosen->OfficerPresetSlotParams();
+  // A no-op write is invisible server-side in every outcome, so it can never prove the roundtrip. The probe
+  // toggles a trailing " !" marker instead: the write changing the name is reversible by pressing again, and
+  // convergence shows in the next press's read-back (and in the synced slot records) either way.
+  std::string name = il2cpp::ToUtf8(params->Name());
+  if (name.size() >= 2 && name.compare(name.size() - 2, 2, " !") == 0)
+    name.resize(name.size() - 2);
+  else
+    name += " !";
   PendingPresetWrite write{
-      .name    = il2cpp::ToUtf8(params->Name()),
+      .name    = name,
       .order   = params->Order(),
       .slot_id = chosen->Id(),
   };
   for (const int64_t id : il2cpp::Items(params->OfficerIds()))
     write.officer_ids.push_back(id);
-  spdlog::info("[PresetWrite] probe: queueing a no-op write of slot {}: name \"{}\", order {}, officers [{}]",
+  spdlog::info("[PresetWrite] probe: queueing a toggle write of slot {}: name \"{}\", order {}, officers [{}]",
                write.slot_id, write.name, write.order, JoinOfficerIds(write.officer_ids));
   preset_write_queue.push_back(std::move(write));
 }
