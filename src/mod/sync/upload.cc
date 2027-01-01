@@ -67,6 +67,9 @@ void UploadTarget(std::weak_ptr<Delivery> target, std::string name)
 
     const auto label   = fmt::format("{} ({})", name, upload->Type());
     bool       success = false;
+    // Validation failures are a property of the upload itself, not of the moment: nothing about a retry makes an
+    // oversize or invalid body acceptable, so the records are retired after logging rather than kept forever.
+    bool       permanent = false;
     try {
       if (!http || configured != revision) {
         http       = NewTargetSession(config);
@@ -83,8 +86,12 @@ void UploadTarget(std::weak_ptr<Delivery> target, std::string name)
       http->SetBody(cpr::Body{records.dump(-1, ' ', false, json::error_handler_t::replace)});
       const auto response = http->Post();
       success             = response.status_code >= 200 && response.status_code < 300;
+      permanent           = response.status_code == 400 || response.status_code == 413 || response.status_code == 422;
       if (success)
         logging::Debug("upload", label, "sent {} records in {:.0f} ms", records.size(), response.elapsed * 1'000);
+      else if (permanent)
+        logging::Error("upload", label, "rejected ({}): {}; dropping {} records", response.status_code,
+                       response.error.message, records.size());
       else
         logging::Error("upload", label, "failed ({}): {}; kept for retry", response.status_code,
                        response.error.message);
@@ -96,7 +103,7 @@ void UploadTarget(std::weak_ptr<Delivery> target, std::string name)
     if (success && upload->first_sync && upload->stream != Stream::kFleets)
       RequestFleetSnapshot();
     lock.lock();
-    delivery->Complete(std::move(*upload), success, state.records.Generation(), Clock::now());
+    delivery->Complete(std::move(*upload), success || permanent, state.records.Generation(), Clock::now());
   }
 }
 } // namespace data_sync
