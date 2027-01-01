@@ -16,6 +16,7 @@
 #include <deque>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <thread>
 #include <unordered_map>
@@ -141,6 +142,34 @@ namespace
     logging::Debug("command", command_id, "reported {}: {}", status, detail);
   }
 
+  // The slot's content as the sync record store holds it: server-acknowledged wire truth. The manager's object
+  // graph re-materializes lazily and can lag the server for minutes, so write verification reads both — this
+  // source converges within seconds of SaveOfficerPreset. Runs on the game thread inside the executor's frame.
+  std::optional<OfficerPresetWriteContent> ReadSyncedPresetSlot(int64_t slot_id)
+  {
+    const auto record = LoadRecord(Stream::kSlots, json(slot_id), SessionGeneration());
+    if (!record)
+      return std::nullopt;
+    const auto params = record->find("params");
+    if (params == record->end() || !params->is_object())
+      return std::nullopt;
+    const auto name     = params->find("name");
+    const auto order    = params->find("order");
+    const auto officers = params->find("officer_ids");
+    if (name == params->end() || !name->is_string() || order == params->end() || !order->is_number() ||
+        officers == params->end() || !officers->is_array())
+      return std::nullopt;
+    OfficerPresetWriteContent content;
+    content.name  = name->get<std::string>();
+    content.order = order->get<int32_t>();
+    for (const auto& id : *officers) {
+      if (!id.is_number())
+        return std::nullopt;
+      content.officer_ids.push_back(id.get<int64_t>());
+    }
+    return content;
+  }
+
   void EnqueueCommand(PresetCommand command, const std::string& label)
   {
     const auto                command_id = command.command_id;
@@ -153,6 +182,7 @@ namespace
     request.command_id          = command_id;
     request.player_id           = std::move(command.player_id);
     request.expires_at          = command.expires_at;
+    request.wire_read           = &ReadSyncedPresetSlot;
     if (command.precondition) {
       request.precondition = OfficerPresetWriteContent{.name        = std::move(command.precondition->name),
                                                        .order       = command.precondition->order,

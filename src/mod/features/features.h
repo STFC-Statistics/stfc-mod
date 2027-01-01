@@ -232,6 +232,10 @@ struct OfficerPresetWriteRequest {
   std::optional<OfficerPresetWriteContent> precondition;
   int64_t                                 expires_at = 0;
   std::function<void(const std::string&, const std::string&)> report;
+  // Extra convergence source injected by the command channel: the slot's content as server-acknowledged wire
+  // truth, which converges within seconds where the manager's object graph can lag for minutes. Empty for probe
+  // writes. Called on the game thread during verification; either source may confirm the write.
+  std::function<std::optional<OfficerPresetWriteContent>(int64_t slot_id)> wire_read;
 };
 
 struct OfficerPresetWriteStatus {

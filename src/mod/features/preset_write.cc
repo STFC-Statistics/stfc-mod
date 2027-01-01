@@ -224,11 +224,20 @@ void VerifyPresetWrite(std::chrono::steady_clock::time_point now)
     return;
   }
   auto* manager = OfficerManager::Existing();
-  if (!manager || !unity::Alive(manager))
-    return;
-  const auto current = ReadPresetSlotContent(manager, in_flight.write.slot_id);
-  if (current && *current == in_flight.write.content)
-    FinishPresetWriteInFlight("completed", "write verified in local slot state");
+  if (manager && unity::Alive(manager)) {
+    const auto current = ReadPresetSlotContent(manager, in_flight.write.slot_id);
+    if (current && *current == in_flight.write.content) {
+      FinishPresetWriteInFlight("completed", "write verified in local slot state");
+      return;
+    }
+  }
+  // The manager's objects re-materialize lazily and can lag the server for minutes; wire truth converges within
+  // seconds. Either source may confirm — neither can show the written content unless the write roundtripped.
+  if (in_flight.write.wire_read) {
+    const auto synced = in_flight.write.wire_read(in_flight.write.slot_id);
+    if (synced && *synced == in_flight.write.content)
+      FinishPresetWriteInFlight("completed", "write verified in synced slot state");
+  }
 }
 
 void PresetWriteFrame()
