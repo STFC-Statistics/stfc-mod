@@ -113,3 +113,4 @@ show_lookup = "L"
 
 [experimental]
 cycle_mining_preview = "V | MOUSE2"
+debug_probe_preset_write = "CTRL-SHIFT-P"

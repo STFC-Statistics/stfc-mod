@@ -337,6 +337,8 @@ bool HandleShortcuts()
     OpenChatShortcut();
     if (ScreenShortcuts())
       return true;
+    if (PresetWriteShortcuts())
+      return true;
     SettingShortcuts();
   }
 

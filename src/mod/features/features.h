@@ -205,6 +205,11 @@ extern const Feature kOfficerUnavailable;
 // orbit_menus.cc
 extern const Feature kOrbitMenus;
 
+// preset_write.cc
+extern const Feature kPresetWrite;
+// The debug probe that queues a no-op preset write. True when the key was used.
+bool PresetWriteShortcuts();
+
 // proto_schemas.cc
 extern const Feature kProtoSchemas;
 

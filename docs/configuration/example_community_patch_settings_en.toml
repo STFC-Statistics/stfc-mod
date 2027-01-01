@@ -628,6 +628,10 @@ action_view = "V|MOUSE2"
 # Experimental: also needs enable_experimental = true under [control].
 # cycle_mining_preview = "V|MOUSE2"
 
+# Debug probe: writes the first occupied officer preset back with its current values, and logs the
+# outcome. Experimental: also needs enable_experimental = true under [control].
+# debug_probe_preset_write = "CTRL-SHIFT-P"
+
 # Requires Kir'Shara artifact
 toggle_queue = "CTRL-Q"
 
