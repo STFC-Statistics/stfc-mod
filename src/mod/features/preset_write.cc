@@ -172,7 +172,15 @@ void StartPresetWrite(OfficerPresetWriteRequest write, std::chrono::steady_clock
     CompletePresetWriteBeforeWrite(write, "failed", "officer manager is unavailable");
     return;
   }
-  const auto current = ReadPresetSlotContent(manager, write.slot_id);
+  auto current = ReadPresetSlotContent(manager, write.slot_id);
+  if (!current) {
+    // The preset list is a snapshot the screen normally builds on open. Build it headlessly instead: the same
+    // cache read, without the UI. Slots themselves arrive with the login fetch, so this rarely needs the wire.
+    if (manager->TryGetOfficerPresets()) {
+      spdlog::info("[PresetWrite] materialized the preset slot list without the Officer Presets screen");
+      current = ReadPresetSlotContent(manager, write.slot_id);
+    }
+  }
   if (!current) {
     CompletePresetWriteBeforeWrite(write, "failed", "slot is not available locally");
     return;

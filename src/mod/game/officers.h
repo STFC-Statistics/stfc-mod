@@ -176,6 +176,11 @@ struct OfficerManager : MonoSingleton<OfficerManager> {
   // Every saved officer preset, all loaded, whichever the Officer Presets screen has drawn.
   il2cpp::List<EntitySlot*>* PresetSlots()
   { return Get<"PresetSlots", il2cpp::List<EntitySlot*>*>(); }
+  // Rebuilds the preset slot list from the client's slot cache — the same call the Officer Presets screen makes
+  // when it opens, so the list stops depending on the screen. False when the cache has no slot data yet. The
+  // list is a snapshot: nothing but this refreshes it, so wire updates do not reach it on their own.
+  bool TryGetOfficerPresets()
+  { return Call<"TryGetOfficerPresets", bool>(); }
   OfficersLocaleSettings* LocaleSettings()
   { return Get<"LocaleSettings", OfficersLocaleSettings*>(); }
 
