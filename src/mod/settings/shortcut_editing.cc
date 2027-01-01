@@ -166,6 +166,8 @@ namespace
       {Action::kLogLevelWarn, kDiagnostics, "Log warnings", kLogHelp},
       {Action::kLogLevelError, kDiagnostics, "Log errors only", kLogHelp},
       {Action::kLogLevelOff, kDiagnostics, "Turn logging off", kLogHelp},
+      {Action::kDebugProbePresetWrite, kDiagnostics, "Probe officer-preset write",
+       "Write the first occupied officer preset back with its current values, and log the outcome. A debug probe."},
   };
 
   // A shortcut added to shortcuts.def needs a line above to be shown.

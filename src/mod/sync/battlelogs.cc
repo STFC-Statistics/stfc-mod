@@ -71,25 +71,6 @@ namespace
   const std::string kUnityVersion = "6000.0.59f2-deadlock-fix-test";
   const std::string kClientCurl   = "libcurl/8.10.1-DEV";
 
-  std::string NewUuid()
-  {
-#if _WIN32
-    UUID uuid;
-    UuidCreate(&uuid);
-    unsigned char* text = nullptr;
-    UuidToStringA(&uuid, &text);
-    std::string result(reinterpret_cast<char*>(text));
-    RpcStringFreeA(&text);
-    return result;
-#else
-    uuid_t uuid;
-    uuid_generate_random(uuid);
-    char text[37];
-    uuid_unparse(uuid, text);
-    return text;
-#endif
-  }
-
   // `base` with its path replaced, through libcurl's URL parser so ports and IDN hosts survive.
   std::string WithPath(const std::string& base, const std::string& path)
   {
@@ -336,6 +317,25 @@ namespace
     return true;
   }
 } // namespace
+
+std::string NewUuid()
+{
+#if _WIN32
+  UUID uuid;
+  UuidCreate(&uuid);
+  unsigned char* text = nullptr;
+  UuidToStringA(&uuid, &text);
+  std::string result(reinterpret_cast<char*>(text));
+  RpcStringFreeA(&text);
+  return result;
+#else
+  uuid_t uuid;
+  uuid_generate_random(uuid);
+  char text[37];
+  uuid_unparse(uuid, text);
+  return text;
+#endif
+}
 
 void RunBattleLogs()
 {

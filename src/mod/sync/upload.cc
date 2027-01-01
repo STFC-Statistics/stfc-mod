@@ -10,32 +10,29 @@
 
 namespace data_sync
 {
-namespace
+// Set up once per target configuration; a reload that changes the target makes a new one. Owned by the calling
+// target thread alone. Batch uploads and heartbeats use separate sessions on their own threads.
+std::unique_ptr<cpr::Session> NewTargetSession(const SyncTargetConfig& config)
 {
-  // Set up once per target configuration; a reload that changes the target makes a new one. Owned by the target's
-  // thread alone.
-  std::unique_ptr<cpr::Session> NewTargetSession(const SyncTargetConfig& config)
-  {
-    auto http = std::make_unique<cpr::Session>();
-    http->SetUrl(config.url);
-    http->SetUserAgent("stfc community mod " VER_FILE_VERSION_STR " (libcurl/" LIBCURL_VERSION ")");
-    http->SetAcceptEncoding(cpr::AcceptEncoding{});
-    http->SetHttpVersion(cpr::HttpVersion{cpr::HttpVersionCode::VERSION_1_1});
-    http->SetRedirect(cpr::Redirect{3, true, false, cpr::PostRedirectFlags::POST_ALL});
+  auto http = std::make_unique<cpr::Session>();
+  http->SetUrl(config.url);
+  http->SetUserAgent("stfc community mod " VER_FILE_VERSION_STR " (libcurl/" LIBCURL_VERSION ")");
+  http->SetAcceptEncoding(cpr::AcceptEncoding{});
+  http->SetHttpVersion(cpr::HttpVersion{cpr::HttpVersionCode::VERSION_1_1});
+  http->SetRedirect(cpr::Redirect{3, true, false, cpr::PostRedirectFlags::POST_ALL});
 #ifndef _MODDBG
-    http->SetConnectTimeout(cpr::ConnectTimeout{3'000});
-    http->SetTimeout(cpr::Timeout{10'000});
+  http->SetConnectTimeout(cpr::ConnectTimeout{3'000});
+  http->SetTimeout(cpr::Timeout{10'000});
 #endif
-    if (!config.proxy.empty())
-      http->SetProxies({{"http", config.proxy}, {"https", config.proxy}});
-    if (!config.verify_ssl)
-      http->SetSslOptions(cpr::Ssl(cpr::ssl::VerifyHost{false}, cpr::ssl::VerifyPeer{false}, cpr::ssl::NoRevoke{true}));
-    http->SetHeader({{"Content-Type", "application/json"},
-                     {"X-Powered-By", "stfc community mod/" VER_FILE_VERSION_STR},
-                     {"stfc-sync-token", config.token}});
-    return http;
-  }
-} // namespace
+  if (!config.proxy.empty())
+    http->SetProxies({{"http", config.proxy}, {"https", config.proxy}});
+  if (!config.verify_ssl)
+    http->SetSslOptions(cpr::Ssl(cpr::ssl::VerifyHost{false}, cpr::ssl::VerifyPeer{false}, cpr::ssl::NoRevoke{true}));
+  http->SetHeader({{"Content-Type", "application/json"},
+                   {"X-Powered-By", "stfc community mod/" VER_FILE_VERSION_STR},
+                   {"stfc-sync-token", config.token}});
+  return http;
+}
 
 // The registry owns the target; this thread only borrows it per upload, so a removed target finishes its request
 // and then the thread ends, without the game thread joining it.
@@ -67,6 +64,9 @@ void UploadTarget(std::weak_ptr<Delivery> target, std::string name)
 
     const auto label   = fmt::format("{} ({})", name, upload->Type());
     bool       success = false;
+    // Validation failures are a property of the upload itself, not of the moment: nothing about a retry makes an
+    // oversize or invalid body acceptable, so the records are retired after logging rather than kept forever.
+    bool       permanent = false;
     try {
       if (!http || configured != revision) {
         http       = NewTargetSession(config);
@@ -83,8 +83,12 @@ void UploadTarget(std::weak_ptr<Delivery> target, std::string name)
       http->SetBody(cpr::Body{records.dump(-1, ' ', false, json::error_handler_t::replace)});
       const auto response = http->Post();
       success             = response.status_code >= 200 && response.status_code < 300;
+      permanent           = response.status_code == 400 || response.status_code == 413 || response.status_code == 422;
       if (success)
         logging::Debug("upload", label, "sent {} records in {:.0f} ms", records.size(), response.elapsed * 1'000);
+      else if (permanent)
+        logging::Error("upload", label, "rejected ({}): {}; dropping {} records", response.status_code,
+                       response.error.message, records.size());
       else
         logging::Error("upload", label, "failed ({}): {}; kept for retry", response.status_code,
                        response.error.message);
@@ -96,7 +100,7 @@ void UploadTarget(std::weak_ptr<Delivery> target, std::string name)
     if (success && upload->first_sync && upload->stream != Stream::kFleets)
       RequestFleetSnapshot();
     lock.lock();
-    delivery->Complete(std::move(*upload), success, state.records.Generation(), Clock::now());
+    delivery->Complete(std::move(*upload), success || permanent, state.records.Generation(), Clock::now());
   }
 }
 } // namespace data_sync

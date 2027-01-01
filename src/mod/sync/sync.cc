@@ -191,6 +191,9 @@ namespace
     // before original can deliver responses from the new session.
     auto  url   = il2cpp::ToUtf8(game_server_url);
     auto  id    = il2cpp::ToUtf8(session_id);
+    // Commands that could not be reported with the old session may be redelivered in the new one; completed ids
+    // stay deduped. The write executor fails its own queue terminally in its feature reset.
+    ResetCommandTracking();
     auto& state = State();
     {
       std::scoped_lock lock(state.mutex);
@@ -363,6 +366,23 @@ void Publish(Stream stream, RecordSet records, uint64_t generation, Update mode)
   state.ready.notify_all();
 }
 
+void PlayerIdentified(const std::string& player_id, uint64_t generation)
+{
+  if (player_id.empty())
+    return;
+  auto&            state = State();
+  std::scoped_lock lock(state.mutex);
+  if (generation == state.records.Generation())
+    state.records.SetPlayerId(player_id);
+}
+
+std::string PlayerIdentity()
+{
+  auto&            state = State();
+  std::scoped_lock lock(state.mutex);
+  return state.records.PlayerId();
+}
+
 bool HasBattle(uint64_t id, uint64_t generation)
 {
   auto&            state = State();
@@ -472,6 +492,7 @@ void FollowSettings()
       auto target = std::make_shared<Delivery>();
       target->Configure(options);
       std::thread(UploadTarget, std::weak_ptr(target), name).detach();
+      std::thread(HeartbeatTarget, std::weak_ptr(target), name).detach();
       state.targets.emplace(name, std::move(target));
     }
   }

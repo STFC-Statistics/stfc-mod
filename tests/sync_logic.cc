@@ -1,6 +1,7 @@
 // Production encoders against independent wire fixtures, and delivery against controlled HTTP outcomes and time.
 // Check throws instead of asserting, so one run reports every failing case.
 
+#include "sync/command_model.h"
 #include "sync/journal.h"
 #include "sync/sync.h"
 
@@ -198,6 +199,112 @@ void SlotTransports()
   Check(Send(target)[0]["params"] == json::parse(R"({"cooldown_expiration":null})"),
         "an unreadable realtime timestamp is null");
 }
+void CommandModel()
+{
+  const auto now = ParseIso8601Utc("2026-12-01T00:00:00Z");
+  Check(now.has_value(), "the command test clock parses");
+  const json command = json::parse(R"({
+    "command_id":"cmd-1",
+    "kind":"officer_preset_write",
+    "player_id":"player-1",
+    "issued_at":"2026-11-30T23:59:59Z",
+    "expires_at":"2027-01-01T00:00:00Z",
+    "payload":{"slot_id":"9223372036854775806","name":"Mining","order":3,
+               "officer_ids":["1","0","9223372036854775807"]},
+    "precondition":{"expected":{"name":"Old","order":2,"officer_ids":["4","5"]}}
+  })");
+  const auto parsed = ParsePresetCommand(command, "player-1", *now);
+  Check(parsed.status == PresetCommandParse::kValid, "a contract-shaped preset command validates");
+  Check(parsed.command.command_id == "cmd-1" && parsed.command.slot_id == 9223372036854775806LL
+            && parsed.command.content.name == "Mining" && parsed.command.content.order == 3
+            && parsed.command.content.officer_ids == std::vector<int64_t>{1, 0, 9223372036854775807LL},
+        "decimal-string int64 fields parse exactly");
+  Check(parsed.command.precondition
+            && *parsed.command.precondition
+                   == PresetCommandContent{.name = "Old", .order = 2, .officer_ids = {4, 5}},
+        "the optional precondition parses");
+  const auto expected_expiry = ParseIso8601Utc("2027-01-01T00:00:00Z");
+  Check(expected_expiry && parsed.command.expires_at == *expected_expiry, "expiry keeps its instant");
+
+  auto numeric_slot = command;
+  numeric_slot["payload"]["slot_id"] = 42;
+  Check(ParsePresetCommand(numeric_slot, "player-1", *now).status == PresetCommandParse::kMalformed,
+        "a JSON number is not a decimal-string slot id");
+  auto overflowing_officer = command;
+  overflowing_officer["payload"]["officer_ids"] = {"9223372036854775808"};
+  Check(ParsePresetCommand(overflowing_officer, "player-1", *now).status == PresetCommandParse::kMalformed,
+        "int64 overflow is malformed rather than truncated");
+  auto padded_officer = command;
+  padded_officer["payload"]["officer_ids"] = {" 42"};
+  Check(ParsePresetCommand(padded_officer, "player-1", *now).status == PresetCommandParse::kMalformed,
+        "decimal strings are not whitespace-trimmed");
+  auto oversized_order = command;
+  oversized_order["payload"]["order"] = 4294967296ULL;
+  Check(ParsePresetCommand(oversized_order, "player-1", *now).status == PresetCommandParse::kMalformed,
+        "an order outside int32 is malformed");
+  auto null_precondition = command;
+  null_precondition["precondition"] = nullptr;
+  Check(ParsePresetCommand(null_precondition, "player-1", *now).status == PresetCommandParse::kValid,
+        "an explicit null precondition means no precondition");
+  Check(ParsePresetCommand(command, "player-2", *now).status == PresetCommandParse::kForeignPlayer,
+        "commands for another player are refused");
+  const auto after_expiry = ParseIso8601Utc("2027-01-02T00:00:00Z");
+  Check(after_expiry && ParsePresetCommand(command, "player-1", *after_expiry).status
+                            == PresetCommandParse::kExpired,
+        "an expired command never reaches execution");
+
+  Check(ParseIso8601Utc("2024-01-01T12:00:00+02:30") == ParseIso8601Utc("2024-01-01T09:30:00Z"),
+        "positive ISO offsets convert to UTC");
+  Check(ParseIso8601Utc("2024-01-01T12:00:00.123-01:00") == ParseIso8601Utc("2024-01-01T13:00:00Z"),
+        "fractions and negative ISO offsets convert to UTC");
+  Check(ParseIso8601Utc("2024-01-01T12:00:00") == ParseIso8601Utc("2024-01-01T12:00:00Z"),
+        "a missing ISO zone is UTC");
+  Check(!ParseIso8601Utc("2024-01-01T12:00:00+02:30 trailing"), "trailing text is not a timestamp");
+  Check(FormatIso8601Utc(0) == "1970-01-01T00:00:00Z", "report timestamps use UTC ISO form");
+}
+void CommandReports()
+{
+  const auto report = [](const char* command_id, const char* status, const char* detail, const char* reported_at) {
+    RecordSet reports;
+    reports[json(command_id)] = {{"command_id", command_id},
+                                 {"status", status},
+                                 {"detail", detail},
+                                 {"reported_at", reported_at}};
+    return reports;
+  };
+  Publish(Stream::kCommandReports, report("cmd-1", "completed", "write verified in local slot state",
+                                          "2027-01-01T00:00:00Z"),
+          store.Generation());
+
+  Delivery disabled;
+  auto     options     = Options();
+  options.commands     = false;
+  disabled.Configure(options);
+  Check(!disabled.Next(store, now), "command reports ride the commands opt-in");
+
+  auto  target  = Target();
+  auto  upload  = Take(target);
+  const auto wire = upload.Records();
+  const json expected = json::array({json{{"type", "command_report"},
+                                          {"command_id", "cmd-1"},
+                                          {"status", "completed"},
+                                          {"detail", "write verified in local slot state"},
+                                          {"reported_at", "2027-01-01T00:00:00Z"}}});
+  Check(upload.stream == Stream::kCommandReports && wire == expected, "command report wire fixture");
+  target.Complete(std::move(upload), false, store.Generation(), now);
+  now += std::chrono::seconds(1);
+  upload = Take(target);
+  Check(upload.Records() == wire, "an unacknowledged command report retries as the same journal entry");
+  target.Complete(std::move(upload), true, store.Generation(), now);
+  Check(!target.Next(store, now), "an acknowledged command report is not sent again");
+
+  Publish(Stream::kCommandReports,
+          report("cmd-2", "expired", "command expired before execution", "2027-01-01T00:00:10Z"),
+          store.Generation());
+  const auto second = Send(target);
+  Check(second.size() == 1 && second[0]["command_id"] == "cmd-2",
+        "a later command report is a one-record journal upload");
+}
 void AwayAndEmerald()
 {
   auto                         target = Target();
@@ -283,8 +390,12 @@ void Snapshots()
   officer->set_rankindex(2);
   officer->set_level(10);
   officer->set_shardcount(15);
+  officer->set_assignedfleetid(7331);
+  officer->set_awayassignmentinstanceid(9442);
   Process(EntityGroup::Kind::Officers, officers);
-  Check(Send(target) == json::parse(R"([{"type":"officer","oid":8,"rank":2,"level":10,"shard_count":15}])"),
+  Check(Send(target)
+            == json::parse(
+                R"([{"type":"officer","oid":8,"rank":2,"level":10,"shard_count":15,"assigned_fleet_id":7331,"away_assignment_instance_id":9442}])"),
         "officer wire fixture");
   game::ResourcesResponse resources;
   auto*                   resource = resources.add_resources();
@@ -423,6 +534,48 @@ void ShipTolerance()
   Check(Send(target)[0]["hull_id"] == 10, "hull change is not hidden by progress tolerance");
   apply(10, 10.03);
   Check(Send(target)[0]["level_percentage"] == 10.03, "meaningful progress change is uploaded");
+}
+void PlayerIdentity()
+{
+  auto target = Target();
+  store.Apply(Stream::kResources, {{3, {{"rid", 3}, {"amount", 100}}}}, Update::kFull);
+  const auto anonymous = Send(target);
+  Check(anonymous.size() == 1 && !anonymous[0].contains("pid"), "records published before the identity omit pid");
+  store.Apply(Stream::kJobs, {{"job", {{"uuid", "job"}}}}, Update::kReplace);
+  const auto anonymous_job = Send(target);
+  Check(anonymous_job.size() == 1 && !anonymous_job[0].contains("pid"), "removable records can predate the identity");
+
+  game::UserProfilesResponse profiles;
+  auto*                      own = profiles.add_userprofiles();
+  own->set_userid("me");
+  ProcessOwnProfile({store.Generation(), profiles.SerializeAsString(), "me", 10});
+  const auto profile = Send(target);
+  Check(profile.size() == 1, "the own profile is sent");
+  Check(profile[0]
+            == json::parse(R"({"type":"profile","pid":"me","uid":"me","level":10,"xp":0,"military_might":0,)"
+                           R"("planetary_base_unlocked":false})"),
+        "the profile's pid matches its uid representation");
+
+  store.Apply(Stream::kResources, {{3, {{"rid", 3}, {"amount", 100}}}}, Update::kFull);
+  const auto identified = Send(target);
+  Check(identified.size() == 1 && identified[0]["pid"] == "me", "once known, pid is stamped centrally");
+
+  store.Apply(Stream::kFleets,
+              {{json::array({1, true}),
+                json::array({{{"fid", 5}, {"slot", 0}, {"state_name", "station"}, {"src", "client"}}})}});
+  const auto fleet = Send(target);
+  Check(fleet.size() == 1 && fleet[0]["pid"] == "me", "array records carry pid on every item");
+
+  store.Apply(Stream::kJobs, {}, Update::kReplace);
+  const auto removal = Send(target);
+  Check(removal.size() == 1 && removal[0] == json::parse(R"({"type":"completed_job","uuid":"job","pid":"me"})"),
+        "removal records carry pid too, even for a record first published without it");
+
+  store.Reset();
+  store.Apply(Stream::kResources, {{3, {{"rid", 3}, {"amount", 100}}}}, Update::kFull);
+  auto       fresh = Target();
+  const auto next  = Send(fresh);
+  Check(next.size() == 1 && !next[0].contains("pid"), "a new session does not reuse the previous player id");
 }
 void RetryAndCoalescing()
 {
@@ -1583,7 +1736,8 @@ void AllianceLeague()
   league(AllianceBytes(55, 4, 45));
   const auto first = Drain(target);
   Check(first.contains("alliance_league") && first.at("alliance_league").size() == 1
-            && first.at("alliance_league")[0] == json::parse(R"({"type":"alliance_league","league":4,"level":45})"),
+            && first.at("alliance_league")[0]
+                   == json::parse(R"({"type":"alliance_league","pid":"me","league":4,"level":45})"),
         "only the league and level are sent");
   league(AllianceBytes(55, 4, 45));
   Check(!Drain(target).contains("alliance_league"), "unchanged values are sent once");
@@ -1682,9 +1836,9 @@ void Territories()
   for (const auto& record : first)
     by_id[record.at("territory_id").get<int64_t>()] = record;
   Check(by_id.at(7)
-            == json::parse(R"({"type":"territory","territory_id":7,"state":"owned","node_ids":[70,71],"tier":2,)"
-                           R"("takeover_periods":[{"weekday":3,"start_hour_utc":18,"duration_min":120,"type":0}],)"
-                           R"("last_takeover":null})"),
+            == json::parse(R"({"type":"territory","pid":"me","territory_id":7,"state":"owned","node_ids":[70,71],)"
+                           R"("tier":2,"takeover_periods":[{"weekday":3,"start_hour_utc":18,"duration_min":120,)"
+                           R"("type":0}],"last_takeover":null})"),
         "a territory is its id, state, systems, tier and periods");
   Check(by_id.at(8).at("state") == "takeover" && by_id.at(8).at("tier") == 3, "a takeover slot has its own state");
   const auto text = first.dump();
@@ -1747,7 +1901,7 @@ void Territories()
   Check(changed.size() == 2, "a lost and a gained territory are both reported");
   bool lost = false, gained = false;
   for (const auto& record : changed) {
-    lost |= record == json::parse(R"({"type":"lost_territory","territory_id":8})");
+    lost |= record == json::parse(R"({"type":"lost_territory","pid":"me","territory_id":8})");
     gained |= record.at("type") == "territory" && record.at("territory_id") == 9
               && record.at("last_takeover") == json::parse(R"({"start":1700400000,"end":1700407200})");
   }
@@ -1810,7 +1964,7 @@ void Territories()
         "the new alliance's territories are sent");
   OwnProfile(0);
   const auto gone = territories(Drain(target));
-  Check(gone.size() == 1 && gone[0] == json::parse(R"({"type":"lost_territory","territory_id":9})"),
+  Check(gone.size() == 1 && gone[0] == json::parse(R"({"type":"lost_territory","pid":"me","territory_id":9})"),
         "leaving the alliance reports its territories as lost");
 }
 namespace models                      = Digit::PrimePlatform::Models;
@@ -3152,6 +3306,11 @@ void Publish(Stream stream, RecordSet records, uint64_t generation, Update mode)
   if (generation == store.Generation())
     store.Apply(stream, std::move(records), mode);
 }
+void PlayerIdentified(const std::string& player_id, uint64_t generation)
+{
+  if (!player_id.empty() && generation == store.Generation())
+    store.SetPlayerId(player_id);
+}
 std::shared_ptr<const json> LoadRecord(Stream stream, const json& key, uint64_t generation)
 { return generation == store.Generation() ? store.Find(stream, key) : nullptr; }
 void QueueNewBattles(const std::vector<uint64_t>&, uint64_t) {}
@@ -3178,6 +3337,8 @@ int main()
   run("slots", Slots);
   run("presets", Presets);
   run("slot transports", SlotTransports);
+  run("command model", CommandModel);
+  run("command reports", CommandReports);
   run("away and emerald", AwayAndEmerald);
   run("mission requirements", MissionRequirements);
   run("snapshots", Snapshots);
@@ -3185,6 +3346,7 @@ int main()
   run("jobs", Jobs);
   run("haven", HavenRecovery);
   run("ships", ShipTolerance);
+  run("player identity", PlayerIdentity);
   run("retry", RetryAndCoalescing);
   run("ambiguous removal", AmbiguousRemoval);
   run("empty baselines", EmptyBaselines);

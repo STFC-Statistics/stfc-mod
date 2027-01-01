@@ -7,8 +7,10 @@
 
 #include <chrono>
 #include <cstdint>
+#include <functional>
 #include <optional>
 #include <string>
+#include <vector>
 
 struct ButtonAndTextOptionWidget;
 struct NavigationZoom;
@@ -204,6 +206,49 @@ extern const Feature kOfficerUnavailable;
 
 // orbit_menus.cc
 extern const Feature kOrbitMenus;
+
+// preset_write.cc
+extern const Feature kPresetWrite;
+
+// The content an officer-preset write puts in one slot, or expects it to hold before writing.
+struct OfficerPresetWriteContent {
+  std::string          name;
+  int32_t              order = 0;
+  std::vector<int64_t> officer_ids;
+
+  bool operator==(const OfficerPresetWriteContent&) const = default;
+};
+
+// One serialized write. Probe writes have no command id and no report callback. A command write reports exactly
+// one terminal status through `report`, called on the game thread: completed, failed, precondition_failed or
+// expired. `expires_at` is seconds since the Unix epoch; zero never expires.
+struct OfficerPresetWriteRequest {
+  int64_t                                 slot_id = 0;
+  OfficerPresetWriteContent               content;
+  std::string                             command_id;
+  // Empty for probe writes. Command writes carry the player they may execute for and are refused in any other
+  // session, even if a session boundary drops them onto a later login by race.
+  std::string                             player_id;
+  std::optional<OfficerPresetWriteContent> precondition;
+  int64_t                                 expires_at = 0;
+  std::function<void(const std::string&, const std::string&)> report;
+  // Extra convergence source injected by the command channel: the slot's content as server-acknowledged wire
+  // truth, which converges within seconds where the manager's object graph can lag for minutes. Empty for probe
+  // writes. Called on the game thread during verification; either source may confirm the write.
+  std::function<std::optional<OfficerPresetWriteContent>(int64_t slot_id)> wire_read;
+};
+
+struct OfficerPresetWriteStatus {
+  bool   busy        = false;
+  size_t queue_depth = 0;
+};
+
+// Queues a write for the preset executor. Any thread; execution itself stays on the game thread.
+void QueueOfficerPresetWrite(OfficerPresetWriteRequest request);
+// The heartbeat's executor telemetry: whether one write is being verified, and how many writes wait behind it.
+OfficerPresetWriteStatus OfficerPresetWriteExecutorStatus();
+// The debug probe that queues a reversible preset write. True when the key was used.
+bool PresetWriteShortcuts();
 
 // proto_schemas.cc
 extern const Feature kProtoSchemas;

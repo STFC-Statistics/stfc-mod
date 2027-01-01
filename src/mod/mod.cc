@@ -188,6 +188,8 @@ constexpr const Feature* kFeatures[] = {
     &kOfficerUnavailable,
     // orbit_menus.cc
     &kOrbitMenus,
+    // preset_write.cc
+    &kPresetWrite,
     // proto_schemas.cc
     &kProtoSchemas,
     // search_boxes.cc

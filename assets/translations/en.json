@@ -1062,6 +1062,10 @@
     },
     "log_off": {
       "label": "Turn logging off"
+    },
+    "debug_probe_preset_write": {
+      "label": "Probe officer-preset write",
+      "help": "Write the first occupied officer preset back with its current values, and log the outcome. A debug probe."
     }
   },
   "info": {

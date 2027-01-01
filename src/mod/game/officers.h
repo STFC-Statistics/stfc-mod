@@ -176,8 +176,41 @@ struct OfficerManager : MonoSingleton<OfficerManager> {
   // Every saved officer preset, all loaded, whichever the Officer Presets screen has drawn.
   il2cpp::List<EntitySlot*>* PresetSlots()
   { return Get<"PresetSlots", il2cpp::List<EntitySlot*>*>(); }
+  // Rebuilds the preset slot list from the client's slot cache — the same call the Officer Presets screen makes
+  // when it opens, so the list stops depending on the screen. False when the cache has no slot data yet. The
+  // list is a snapshot: nothing but this refreshes it, so wire updates do not reach it on their own.
+  bool TryGetOfficerPresets()
+  { return Call<"TryGetOfficerPresets", bool>(); }
   OfficersLocaleSettings* LocaleSettings()
   { return Get<"LocaleSettings", OfficersLocaleSettings*>(); }
+
+  // Saves a crew as the preset in slot `slotId`. `callbacks` is a CallbackContainer<int> driving the presets
+  // screen's success continuation; null skips it, which the client tolerating is so far unconfirmed.
+  void SaveOfficerPreset(Il2CppString* presetName, int32_t order, int64_t slotId,
+                         il2cpp::List<int64_t>* officerIds, il2cpp::Object* callbacks = nullptr)
+  { Call<"SaveOfficerPreset">(presetName, order, slotId, officerIds, callbacks); }
+  // The same through the runtime invoker, which says whether a managed exception escaped: the probe for the null
+  // callbacks tolerance and the officerIds list type. The library reports such an exception either way.
+  il2cpp::CallResult<void> TrySaveOfficerPreset(Il2CppString* presetName, int32_t order, int64_t slotId,
+                                                il2cpp::List<int64_t>* officerIds, il2cpp::Object* callbacks)
+  { return TryCall<"SaveOfficerPreset">(presetName, order, slotId, officerIds, callbacks); }
+
+  // A genuine List<long> of the exact runtime class SaveOfficerPreset's officerIds parameter declares, holding
+  // `ids`. Reusing a fetched OfficerIds list risks a managed InvalidCastException: those are RepeatedField<long>,
+  // which only reads like a List. Null when the method or the list cannot be built.
+  static il2cpp::List<int64_t>* NewOfficerIdList(std::span<const int64_t> ids)
+  {
+    static const auto method = Class::Method("SaveOfficerPreset", 5);
+    if (!method || !method.Info()->parameters)
+      return nullptr;
+    auto* list = reinterpret_cast<il2cpp::List<int64_t>*>(
+        il2cpp::NewInstance(il2cpp_class_from_type(method.Info()->parameters[3])));
+    if (!list)
+      return nullptr;
+    for (const int64_t id : ids)
+      list->Add(id);
+    return list;
+  }
 };
 
 // --- Officer Presets ---

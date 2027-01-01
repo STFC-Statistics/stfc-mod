@@ -667,6 +667,9 @@ struct OfficerPresetSlotParams : il2cpp::Object {
   // The crew by seat, captain first. A RepeatedField<long>, which lists like a List.
   il2cpp::List<int64_t>* OfficerIds()
   { return Get<"OfficerIds", il2cpp::List<int64_t>*>(); }
+  // The preset's position in the player's ordering of the slots.
+  int32_t Order()
+  { return Get<"Order", int32_t>(); }
 };
 
 // What an exocomp is and does.

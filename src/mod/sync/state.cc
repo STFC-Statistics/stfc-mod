@@ -80,6 +80,11 @@ namespace
       Spec{Stream::kTerritories, &SyncConfig::territories, "territory", FullSync::kInitial, "lost_territory",
            "territory_id"},
       Spec{Stream::kTraits, &SyncConfig::traits, "trait"},
+      // Reports piggyback on the commands opt-in rather than a category of their own: a target that accepts
+      // commands can never have its outcomes silently filtered out, and a target without commands never receives
+      // them in the first place. They are a journal because each command's terminal outcome is a one-off record.
+      Spec{Stream::kCommandReports, &SyncConfig::commands, "command_report", FullSync::kNever, nullptr, nullptr,
+           kRecentCommandReports},
   };
   // Indexed by Stream.
   static_assert(kStreams.size() == static_cast<size_t>(Stream::kCount));
@@ -136,7 +141,14 @@ const char* Upload::Type() const
 void RecordStore::Reset()
 {
   ++generation_;
+  player_id_.clear();
   streams_ = {};
+}
+
+void RecordStore::SetPlayerId(std::string player_id)
+{
+  if (!player_id.empty())
+    player_id_ = std::move(player_id);
 }
 
 bool RecordStore::Contains(Stream stream, const json& key) const
@@ -166,12 +178,17 @@ bool RecordStore::Apply(Stream stream, RecordSet records, Update mode)
   }
   auto&       current = slot->records;
   const auto& spec    = kStreams[static_cast<size_t>(stream)];
+  const auto  stamp   = [&](json& item) {
+    item["type"] = spec.type;
+    if (!player_id_.empty())
+      item["pid"] = player_id_;
+  };
   for (auto& [key, record] : records) {
     if (record.is_array())
       for (auto& item : record)
-        item["type"] = spec.type;
+        stamp(item);
     else
-      record["type"] = spec.type;
+      stamp(record);
     const auto old   = current.find(key);
     const bool added = old == current.end();
     if (!added && Unchanged(stream, record, *old->second))
@@ -478,9 +495,14 @@ std::optional<Upload> Delivery::Next(const RecordStore& store, Clock::time_point
     if (spec.removed)
       for (const auto* previous : {&cursor.accepted, &cursor.attempted})
         for (const auto& [key, record] : *previous)
-          if (!current.contains(key))
-            upload.records.push_back(
-                std::make_shared<const json>(json{{"type", spec.removed}, {spec.id, record->at(spec.id)}}));
+          if (!current.contains(key)) {
+            auto removal = json{{"type", spec.removed}, {spec.id, record->at(spec.id)}};
+            if (const auto pid = record->find("pid"); pid != record->end())
+              removal["pid"] = *pid;
+            else if (!store.player_id_.empty())
+              removal["pid"] = store.player_id_;
+            upload.records.push_back(std::make_shared<const json>(std::move(removal)));
+          }
     if (blocked) {
       // A partial list cannot claim to be a full baseline or acknowledge the current stream version.
       upload.first_sync = false;
