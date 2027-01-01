@@ -383,10 +383,13 @@ namespace
   {
     Read<pb::OfficersResponse>(input, Stream::kOfficers, [](const auto& response, auto& records) {
       for (const auto& officer : response.officers())
+        // Zero fleet and away-assignment ids mean the officer is not assigned, as the proto's plain scalars read.
         records[officer.id()] = {{"oid", officer.id()},
                                  {"rank", officer.rankindex()},
                                  {"level", officer.level()},
-                                 {"shard_count", officer.shardcount()}};
+                                 {"shard_count", officer.shardcount()},
+                                 {"assigned_fleet_id", officer.assignedfleetid()},
+                                 {"away_assignment_instance_id", officer.awayassignmentinstanceid()}};
     });
   }
   void ProcessResearch(const Input& input)

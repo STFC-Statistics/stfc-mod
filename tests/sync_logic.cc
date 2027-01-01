@@ -283,8 +283,12 @@ void Snapshots()
   officer->set_rankindex(2);
   officer->set_level(10);
   officer->set_shardcount(15);
+  officer->set_assignedfleetid(7331);
+  officer->set_awayassignmentinstanceid(9442);
   Process(EntityGroup::Kind::Officers, officers);
-  Check(Send(target) == json::parse(R"([{"type":"officer","oid":8,"rank":2,"level":10,"shard_count":15}])"),
+  Check(Send(target)
+            == json::parse(
+                R"([{"type":"officer","oid":8,"rank":2,"level":10,"shard_count":15,"assigned_fleet_id":7331,"away_assignment_instance_id":9442}])"),
         "officer wire fixture");
   game::ResourcesResponse resources;
   auto*                   resource = resources.add_resources();
