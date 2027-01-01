@@ -1,6 +1,7 @@
 // Production encoders against independent wire fixtures, and delivery against controlled HTTP outcomes and time.
 // Check throws instead of asserting, so one run reports every failing case.
 
+#include "sync/command_model.h"
 #include "sync/journal.h"
 #include "sync/sync.h"
 
@@ -197,6 +198,112 @@ void SlotTransports()
        R"({"slot_id":3,"slot_type":4,"slot_spec_id":12,"selectable_skill_slot_params":{"cooldown_expiration":"soon"}})"});
   Check(Send(target)[0]["params"] == json::parse(R"({"cooldown_expiration":null})"),
         "an unreadable realtime timestamp is null");
+}
+void CommandModel()
+{
+  const auto now = ParseIso8601Utc("2026-12-01T00:00:00Z");
+  Check(now.has_value(), "the command test clock parses");
+  const json command = json::parse(R"({
+    "command_id":"cmd-1",
+    "kind":"officer_preset_write",
+    "player_id":"player-1",
+    "issued_at":"2026-11-30T23:59:59Z",
+    "expires_at":"2027-01-01T00:00:00Z",
+    "payload":{"slot_id":"9223372036854775806","name":"Mining","order":3,
+               "officer_ids":["1","0","9223372036854775807"]},
+    "precondition":{"expected":{"name":"Old","order":2,"officer_ids":["4","5"]}}
+  })");
+  const auto parsed = ParsePresetCommand(command, "player-1", *now);
+  Check(parsed.status == PresetCommandParse::kValid, "a contract-shaped preset command validates");
+  Check(parsed.command.command_id == "cmd-1" && parsed.command.slot_id == 9223372036854775806LL
+            && parsed.command.content.name == "Mining" && parsed.command.content.order == 3
+            && parsed.command.content.officer_ids == std::vector<int64_t>{1, 0, 9223372036854775807LL},
+        "decimal-string int64 fields parse exactly");
+  Check(parsed.command.precondition
+            && *parsed.command.precondition
+                   == PresetCommandContent{.name = "Old", .order = 2, .officer_ids = {4, 5}},
+        "the optional precondition parses");
+  const auto expected_expiry = ParseIso8601Utc("2027-01-01T00:00:00Z");
+  Check(expected_expiry && parsed.command.expires_at == *expected_expiry, "expiry keeps its instant");
+
+  auto numeric_slot = command;
+  numeric_slot["payload"]["slot_id"] = 42;
+  Check(ParsePresetCommand(numeric_slot, "player-1", *now).status == PresetCommandParse::kMalformed,
+        "a JSON number is not a decimal-string slot id");
+  auto overflowing_officer = command;
+  overflowing_officer["payload"]["officer_ids"] = {"9223372036854775808"};
+  Check(ParsePresetCommand(overflowing_officer, "player-1", *now).status == PresetCommandParse::kMalformed,
+        "int64 overflow is malformed rather than truncated");
+  auto padded_officer = command;
+  padded_officer["payload"]["officer_ids"] = {" 42"};
+  Check(ParsePresetCommand(padded_officer, "player-1", *now).status == PresetCommandParse::kMalformed,
+        "decimal strings are not whitespace-trimmed");
+  auto oversized_order = command;
+  oversized_order["payload"]["order"] = 4294967296ULL;
+  Check(ParsePresetCommand(oversized_order, "player-1", *now).status == PresetCommandParse::kMalformed,
+        "an order outside int32 is malformed");
+  auto null_precondition = command;
+  null_precondition["precondition"] = nullptr;
+  Check(ParsePresetCommand(null_precondition, "player-1", *now).status == PresetCommandParse::kValid,
+        "an explicit null precondition means no precondition");
+  Check(ParsePresetCommand(command, "player-2", *now).status == PresetCommandParse::kForeignPlayer,
+        "commands for another player are refused");
+  const auto after_expiry = ParseIso8601Utc("2027-01-02T00:00:00Z");
+  Check(after_expiry && ParsePresetCommand(command, "player-1", *after_expiry).status
+                            == PresetCommandParse::kExpired,
+        "an expired command never reaches execution");
+
+  Check(ParseIso8601Utc("2024-01-01T12:00:00+02:30") == ParseIso8601Utc("2024-01-01T09:30:00Z"),
+        "positive ISO offsets convert to UTC");
+  Check(ParseIso8601Utc("2024-01-01T12:00:00.123-01:00") == ParseIso8601Utc("2024-01-01T13:00:00Z"),
+        "fractions and negative ISO offsets convert to UTC");
+  Check(ParseIso8601Utc("2024-01-01T12:00:00") == ParseIso8601Utc("2024-01-01T12:00:00Z"),
+        "a missing ISO zone is UTC");
+  Check(!ParseIso8601Utc("2024-01-01T12:00:00+02:30 trailing"), "trailing text is not a timestamp");
+  Check(FormatIso8601Utc(0) == "1970-01-01T00:00:00Z", "report timestamps use UTC ISO form");
+}
+void CommandReports()
+{
+  const auto report = [](const char* command_id, const char* status, const char* detail, const char* reported_at) {
+    RecordSet reports;
+    reports[json(command_id)] = {{"command_id", command_id},
+                                 {"status", status},
+                                 {"detail", detail},
+                                 {"reported_at", reported_at}};
+    return reports;
+  };
+  Publish(Stream::kCommandReports, report("cmd-1", "completed", "write verified in local slot state",
+                                          "2027-01-01T00:00:00Z"),
+          store.Generation());
+
+  Delivery disabled;
+  auto     options     = Options();
+  options.commands     = false;
+  disabled.Configure(options);
+  Check(!disabled.Next(store, now), "command reports ride the commands opt-in");
+
+  auto  target  = Target();
+  auto  upload  = Take(target);
+  const auto wire = upload.Records();
+  const json expected = json::array({json{{"type", "command_report"},
+                                          {"command_id", "cmd-1"},
+                                          {"status", "completed"},
+                                          {"detail", "write verified in local slot state"},
+                                          {"reported_at", "2027-01-01T00:00:00Z"}}});
+  Check(upload.stream == Stream::kCommandReports && wire == expected, "command report wire fixture");
+  target.Complete(std::move(upload), false, store.Generation(), now);
+  now += std::chrono::seconds(1);
+  upload = Take(target);
+  Check(upload.Records() == wire, "an unacknowledged command report retries as the same journal entry");
+  target.Complete(std::move(upload), true, store.Generation(), now);
+  Check(!target.Next(store, now), "an acknowledged command report is not sent again");
+
+  Publish(Stream::kCommandReports,
+          report("cmd-2", "expired", "command expired before execution", "2027-01-01T00:00:10Z"),
+          store.Generation());
+  const auto second = Send(target);
+  Check(second.size() == 1 && second[0]["command_id"] == "cmd-2",
+        "a later command report is a one-record journal upload");
 }
 void AwayAndEmerald()
 {
@@ -3230,6 +3337,8 @@ int main()
   run("slots", Slots);
   run("presets", Presets);
   run("slot transports", SlotTransports);
+  run("command model", CommandModel);
+  run("command reports", CommandReports);
   run("away and emerald", AwayAndEmerald);
   run("mission requirements", MissionRequirements);
   run("snapshots", Snapshots);

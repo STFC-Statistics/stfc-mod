@@ -10,32 +10,29 @@
 
 namespace data_sync
 {
-namespace
+// Set up once per target configuration; a reload that changes the target makes a new one. Owned by the calling
+// target thread alone. Batch uploads and heartbeats use separate sessions on their own threads.
+std::unique_ptr<cpr::Session> NewTargetSession(const SyncTargetConfig& config)
 {
-  // Set up once per target configuration; a reload that changes the target makes a new one. Owned by the target's
-  // thread alone.
-  std::unique_ptr<cpr::Session> NewTargetSession(const SyncTargetConfig& config)
-  {
-    auto http = std::make_unique<cpr::Session>();
-    http->SetUrl(config.url);
-    http->SetUserAgent("stfc community mod " VER_FILE_VERSION_STR " (libcurl/" LIBCURL_VERSION ")");
-    http->SetAcceptEncoding(cpr::AcceptEncoding{});
-    http->SetHttpVersion(cpr::HttpVersion{cpr::HttpVersionCode::VERSION_1_1});
-    http->SetRedirect(cpr::Redirect{3, true, false, cpr::PostRedirectFlags::POST_ALL});
+  auto http = std::make_unique<cpr::Session>();
+  http->SetUrl(config.url);
+  http->SetUserAgent("stfc community mod " VER_FILE_VERSION_STR " (libcurl/" LIBCURL_VERSION ")");
+  http->SetAcceptEncoding(cpr::AcceptEncoding{});
+  http->SetHttpVersion(cpr::HttpVersion{cpr::HttpVersionCode::VERSION_1_1});
+  http->SetRedirect(cpr::Redirect{3, true, false, cpr::PostRedirectFlags::POST_ALL});
 #ifndef _MODDBG
-    http->SetConnectTimeout(cpr::ConnectTimeout{3'000});
-    http->SetTimeout(cpr::Timeout{10'000});
+  http->SetConnectTimeout(cpr::ConnectTimeout{3'000});
+  http->SetTimeout(cpr::Timeout{10'000});
 #endif
-    if (!config.proxy.empty())
-      http->SetProxies({{"http", config.proxy}, {"https", config.proxy}});
-    if (!config.verify_ssl)
-      http->SetSslOptions(cpr::Ssl(cpr::ssl::VerifyHost{false}, cpr::ssl::VerifyPeer{false}, cpr::ssl::NoRevoke{true}));
-    http->SetHeader({{"Content-Type", "application/json"},
-                     {"X-Powered-By", "stfc community mod/" VER_FILE_VERSION_STR},
-                     {"stfc-sync-token", config.token}});
-    return http;
-  }
-} // namespace
+  if (!config.proxy.empty())
+    http->SetProxies({{"http", config.proxy}, {"https", config.proxy}});
+  if (!config.verify_ssl)
+    http->SetSslOptions(cpr::Ssl(cpr::ssl::VerifyHost{false}, cpr::ssl::VerifyPeer{false}, cpr::ssl::NoRevoke{true}));
+  http->SetHeader({{"Content-Type", "application/json"},
+                   {"X-Powered-By", "stfc community mod/" VER_FILE_VERSION_STR},
+                   {"stfc-sync-token", config.token}});
+  return http;
+}
 
 // The registry owns the target; this thread only borrows it per upload, so a removed target finishes its request
 // and then the thread ends, without the game thread joining it.

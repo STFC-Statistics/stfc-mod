@@ -461,6 +461,31 @@ void DailyFactionSettings()
   Check(config->ui.auto_confirm_alliance_contribution, "alliance contribution setting survives parsing");
 }
 
+void SyncCommandSettings()
+{
+  toml::table default_effective;
+  Config::Parse(toml::table{}, default_effective, false);
+  Check(default_effective["sync"]["commands"].value<bool>() == false, "command execution is opt-in by default");
+
+  toml::table effective;
+  Config::Parse(toml::parse(R"(
+    [sync]
+    commands = true
+    [sync.targets.inherit]
+    url = "http://example.invalid"
+    token = "token"
+    [sync.targets.off]
+    url = "http://example.invalid"
+    token = "token"
+    commands = false
+  )"),
+                effective, false);
+  Check(effective["sync"]["targets"]["inherit"]["commands"].value<bool>() == true,
+        "a target inherits the sync commands default");
+  Check(effective["sync"]["targets"]["off"]["commands"].value<bool>() == false,
+        "a target can override commands off");
+}
+
 void UpstreamSettings()
 {
   toml::table effective;
@@ -1173,6 +1198,7 @@ int main()
   NotificationAudio();
   PrivateMessageAudio();
   DailyFactionSettings();
+  SyncCommandSettings();
   UpstreamSettings();
   RenamedSettings();
   PanControls();

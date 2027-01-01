@@ -80,6 +80,11 @@ namespace
       Spec{Stream::kTerritories, &SyncConfig::territories, "territory", FullSync::kInitial, "lost_territory",
            "territory_id"},
       Spec{Stream::kTraits, &SyncConfig::traits, "trait"},
+      // Reports piggyback on the commands opt-in rather than a category of their own: a target that accepts
+      // commands can never have its outcomes silently filtered out, and a target without commands never receives
+      // them in the first place. They are a journal because each command's terminal outcome is a one-off record.
+      Spec{Stream::kCommandReports, &SyncConfig::commands, "command_report", FullSync::kNever, nullptr, nullptr,
+           kRecentCommandReports},
   };
   // Indexed by Stream.
   static_assert(kStreams.size() == static_cast<size_t>(Stream::kCount));

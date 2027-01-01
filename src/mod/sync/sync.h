@@ -30,6 +30,11 @@
 #include <utility>
 #include <vector>
 
+namespace cpr
+{
+class Session;
+}
+
 // Not `sync`: POSIX already declares ::sync().
 namespace data_sync
 {
@@ -236,6 +241,8 @@ enum class Stream {
   kTech,
   kTerritories,
   kTraits,
+  // Terminal outcomes of commands the heartbeat channel delivered, one report per command.
+  kCommandReports,
   kCount
 };
 
@@ -253,6 +260,9 @@ inline constexpr size_t kRecentBattles = 300;
 inline constexpr size_t kRecentFleetChanges = 300;
 // Purchase results are a journal as well: each is delivered once, and only the recent ones are kept.
 inline constexpr size_t kRecentStoreOrders = 300;
+// Command reports are terminal exactly once per command per mod instance; the journal bound matches the duplicate
+// memory in the command tracker.
+inline constexpr size_t kRecentCommandReports = 64;
 
 // The battle journals one target has acknowledged, kept across sessions so a login does not send it, or fetch from
 // the game server, what it already holds. Most recent last. The fingerprint identifies the endpoint they were
@@ -318,6 +328,9 @@ public:
   // The canonical local player id stamped into records as `pid`, a string like profile `uid`. Empty ids are ignored:
   // unknown is better than wrong.
   void SetPlayerId(std::string player_id);
+  // A copy of the canonical player id, empty until the own profile identifies it. Callers hold the state mutex.
+  std::string PlayerId() const
+  { return player_id_; }
   bool Apply(Stream stream, RecordSet records, Update mode = Update::kMerge);
   bool Contains(Stream stream, const json& key) const;
   // The current record under `key`, or null.
@@ -528,7 +541,9 @@ void ProcessOwnProfile(const Input& input);
 // this session once the own profile has confirmed it.
 void Publish(Stream stream, RecordSet records, uint64_t generation, Update mode = Update::kMerge);
 void PlayerIdentified(const std::string& player_id, uint64_t generation);
-bool HasBattle(uint64_t id, uint64_t generation);
+// The canonical local player id for the current sync session, empty until identified. Any thread.
+std::string PlayerIdentity();
+bool        HasBattle(uint64_t id, uint64_t generation);
 // The record a stream holds under `key` in this session, or null. Processors read earlier responses through it.
 std::shared_ptr<const json> LoadRecord(Stream stream, const json& key, uint64_t generation);
 // Battle journals acknowledged across sessions. True when at least one target syncs battle logs and every such
@@ -542,13 +557,22 @@ uint64_t SessionGeneration();
 // Also copies the request headers, unlike SessionGeneration.
 GameSession Session();
 
-// upload.cc: one thread per target, until the target leaves the settings.
+// upload.cc: one thread per target, until the target leaves the settings. NewTargetSession is shared with the
+// heartbeat threads, which use the same target URL, token, proxy and TLS settings as batch uploads.
 void UploadTarget(std::weak_ptr<Delivery> target, std::string name);
+std::unique_ptr<cpr::Session> NewTargetSession(const SyncTargetConfig& config);
+
+// commands.cc: one heartbeat thread per target, until the target leaves the settings. ResetCommandTracking forgets
+// commands accepted for a session that ended, but keeps the bounded memory of completed command ids.
+void HeartbeatTarget(std::weak_ptr<Delivery> target, std::string name);
+void ResetCommandTracking();
 
 // battlelogs.cc. Journals are cached per session; each target also remembers across sessions which ones it acknowledged
 // (AckedBattles), so a journal replays only to targets that lack it and is fetched only while one does.
-// RunBattleLogs is the battle-log thread and never returns.
+// RunBattleLogs is the battle-log thread and never returns. NewUuid is the platform UUID generator shared with the
+// heartbeat's process instance id.
 void RunBattleLogs();
+std::string NewUuid();
 void QueueNewBattles(const std::vector<uint64_t>& ids, uint64_t generation);
 // Decides again for the last header list of this session, after a target came on or lost its record. Processing thread.
 void RequeueLastBattles(const Input& input);

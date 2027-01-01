@@ -1174,6 +1174,12 @@ buffs = false
 # Do you want to sync building data?
 buildings = false
 
+# Opt in to remote officer-preset write commands. While you are logged in, targets with commands enabled receive a
+# heartbeat every ten seconds and may send writes for the mod to execute in your game session. Only enable this for
+# a sync ingress you trust to control your officer presets. Command outcomes are reported back through sync.
+# Targets inherit this setting and can override it individually.
+commands = false
+
 # Sync the live events the game lists, your own progress in them, their texts and the contents of their reward chests. Requires mod 1.1.11 or newer.
 events = false
 
