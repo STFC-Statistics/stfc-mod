@@ -172,13 +172,26 @@ void StartPresetWrite(OfficerPresetWriteRequest write, std::chrono::steady_clock
     CompletePresetWriteBeforeWrite(write, "failed", "officer manager is unavailable");
     return;
   }
-  auto current = ReadPresetSlotContent(manager, write.slot_id);
+  // Existence and the precondition both evaluate against the freshest available slot state. The synced wire
+  // record strictly dominates the manager's object graph here: both update from the same server pushes, but the
+  // sync layer observes them at hook time while the graph re-materializes lazily — for a write-after-write chain
+  // the graph can still show the pre-write content minutes later. When the command channel provides no wire
+  // record (probe writes, or a slot the login fetch never captured) the local graph is the fallback.
+  std::optional<OfficerPresetWriteContent> current;
+  bool                                   current_is_wire = false;
+  if (write.wire_read) {
+    current         = write.wire_read(write.slot_id);
+    current_is_wire = current.has_value();
+  }
   if (!current) {
-    // The preset list is a snapshot the screen normally builds on open. Build it headlessly instead: the same
-    // cache read, without the UI. Slots themselves arrive with the login fetch, so this rarely needs the wire.
-    if (manager->TryGetOfficerPresets()) {
-      spdlog::info("[PresetWrite] materialized the preset slot list without the Officer Presets screen");
-      current = ReadPresetSlotContent(manager, write.slot_id);
+    current = ReadPresetSlotContent(manager, write.slot_id);
+    if (!current) {
+      // The preset list is a snapshot the screen normally builds on open. Build it headlessly instead: the same
+      // cache read, without the UI. Slots themselves arrive with the login fetch, so this rarely needs the wire.
+      if (manager->TryGetOfficerPresets()) {
+        spdlog::info("[PresetWrite] materialized the preset slot list without the Officer Presets screen");
+        current = ReadPresetSlotContent(manager, write.slot_id);
+      }
     }
   }
   if (!current) {
@@ -186,9 +199,9 @@ void StartPresetWrite(OfficerPresetWriteRequest write, std::chrono::steady_clock
     return;
   }
   if (write.precondition && *current != *write.precondition) {
-    spdlog::warn("[PresetWrite] command {} precondition mismatch for slot {}: local {}, expected {}",
-                 write.command_id, write.slot_id, DescribePresetWriteContent(*current),
-                 DescribePresetWriteContent(*write.precondition));
+    spdlog::warn("[PresetWrite] command {} precondition mismatch for slot {}: {} {}, expected {}",
+                 write.command_id, write.slot_id, current_is_wire ? "synced" : "local",
+                 DescribePresetWriteContent(*current), DescribePresetWriteContent(*write.precondition));
     CompletePresetWriteBeforeWrite(write, "precondition_failed",
                                    "current slot content does not match the precondition");
     return;
